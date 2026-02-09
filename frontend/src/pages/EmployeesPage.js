@@ -135,7 +135,10 @@ export default function EmployeesPage() {
     <div className="space-y-6 animate-fadeIn" data-testid="employees-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div><h1 className="text-3xl font-bold text-white">الموظفين</h1><p className="text-zinc-400 mt-1">إدارة بيانات الموظفين</p></div>
-        <button onClick={() => { setSelectedEmployee(null); setModalOpen(true); }} className="btn-gold flex items-center gap-2 w-fit" data-testid="add-employee-btn"><Plus size={20} />إضافة موظف جديد</button>
+        <div className="flex gap-2">
+          <button onClick={() => { setSelectedEmployee(null); setModalOpen(true); }} className="btn-gold flex items-center gap-2 w-fit" data-testid="add-employee-btn"><Plus size={20} />إضافة موظف جديد</button>
+          <button onClick={handlePrint} className="btn-outline flex items-center gap-2 w-fit" data-testid="print-employees-btn"><Printer size={20} />طباعة</button>
+        </div>
       </div>
       <div className="relative max-w-md"><Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} /><input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="البحث..." className="search-input pr-10" /></div>
       <div className="stat-card overflow-hidden p-0">
