@@ -210,7 +210,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
         <form onSubmit={handleSubmit}>
           <div className="modal-body space-y-6">
             {/* Customer, Sales Rep, Warehouse Selection */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
                 <label className="form-label flex items-center gap-2">
                   <User size={16} className="text-zinc-500" />
