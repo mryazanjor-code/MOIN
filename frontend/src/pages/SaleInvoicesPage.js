@@ -52,7 +52,8 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
     discount: 0,
     total: 0,
     payment_status: 'غير مدفوع',
-    notes: ''
+    notes: '',
+    invoice_date: new Date().toISOString().split('T')[0]
   });
 
   useEffect(() => {
