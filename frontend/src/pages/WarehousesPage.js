@@ -116,6 +116,23 @@ const WarehouseModal = ({ isOpen, onClose, warehouse, onSave }) => {
               />
             </div>
 
+            <div>
+              <label className="form-label">نوع المستودع *</label>
+              <select
+                value={formData.warehouse_type}
+                onChange={(e) => setFormData({ ...formData, warehouse_type: e.target.value })}
+                className="form-input"
+                data-testid="warehouse-type-select"
+              >
+                <option value="عادي">مستودع عادي</option>
+                <option value="رئيسي">مستودع رئيسي</option>
+                <option value="فرعي">مستودع فرعي</option>
+                <option value="مؤقت">مستودع مؤقت</option>
+                <option value="تبريد">مستودع تبريد</option>
+                <option value="تجميد">مستودع تجميد</option>
+              </select>
+            </div>
+
             <div className="flex items-center gap-3 bg-zinc-800/50 p-3 rounded-lg">
               <input
                 type="checkbox"
