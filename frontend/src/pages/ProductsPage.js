@@ -11,11 +11,13 @@ import {
   AlertTriangle,
   Calendar,
   Printer,
-  ScanLine
+  ScanLine,
+  Tag
 } from 'lucide-react';
 import { getProducts, createProduct, updateProduct, deleteProduct, getWarehouses } from '../services/api';
 import { toast } from 'sonner';
 import BarcodeScanner from '../components/BarcodeScanner';
+import BarcodePrintModal from '../components/BarcodePrintModal';
 
 const ProductModal = ({ isOpen, onClose, product, onSave, warehouses }) => {
   const [formData, setFormData] = useState({
