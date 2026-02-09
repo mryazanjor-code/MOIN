@@ -4,12 +4,12 @@ import { getSalesReps, createSalesRep, updateSalesRep, deleteSalesRep } from '..
 import { toast } from 'sonner';
 
 const SalesRepModal = ({ isOpen, onClose, salesRep, onSave }) => {
-  const [formData, setFormData] = useState({ name: '', phone: '', email: '', commission_rate: 0, notes: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', email: '', commission_rate: 0, notes: '', entry_date: new Date().toISOString().split('T')[0] });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (salesRep) { setFormData({ name: salesRep.name || '', phone: salesRep.phone || '', email: salesRep.email || '', commission_rate: salesRep.commission_rate || 0, notes: salesRep.notes || '' }); }
-    else { setFormData({ name: '', phone: '', email: '', commission_rate: 0, notes: '' }); }
+    if (salesRep) { setFormData({ name: salesRep.name || '', phone: salesRep.phone || '', email: salesRep.email || '', commission_rate: salesRep.commission_rate || 0, notes: salesRep.notes || '', entry_date: salesRep.entry_date || new Date().toISOString().split('T')[0] }); }
+    else { setFormData({ name: '', phone: '', email: '', commission_rate: 0, notes: '', entry_date: new Date().toISOString().split('T')[0] }); }
   }, [salesRep]);
 
   const handleSubmit = async (e) => {
