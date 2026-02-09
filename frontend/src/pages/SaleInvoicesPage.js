@@ -286,6 +286,17 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
                   ))}
                 </select>
               </div>
+              
+              <div>
+                <label className="form-label">تاريخ الفاتورة</label>
+                <input
+                  type="date"
+                  value={formData.invoice_date}
+                  onChange={(e) => setFormData({ ...formData, invoice_date: e.target.value })}
+                  className="form-input"
+                  data-testid="invoice-date-input"
+                />
+              </div>
             </div>
 
             {/* Barcode Input */}
