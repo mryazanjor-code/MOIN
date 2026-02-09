@@ -373,6 +373,47 @@ export default function ProductsPage() {
     return new Date(dateStr).toLocaleDateString('ar-SA');
   };
 
+  const handlePrint = () => {
+    const printContent = `
+      <html dir="rtl">
+      <head>
+        <title>قائمة المنتجات - MOIN</title>
+        <style>
+          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
+          h1 { text-align: center; color: #333; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .logo { width: 80px; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+          th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+          th { background: #f5f5f5; font-weight: bold; }
+          .green { color: green; }
+          .total { margin-top: 20px; font-weight: bold; }
+          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
+          <h1>MOIN INTERNATIONAL TRADE</h1>
+          <h2>قائمة المنتجات</h2>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>المنتج</th><th>الباركود</th><th>التصنيف</th><th>الوحدة</th><th>سعر الشراء</th><th>سعر البيع</th><th>الحد الأدنى</th></tr></thead>
+          <tbody>
+            ${products.map((p, i) => `<tr><td>${i + 1}</td><td>${p.name}</td><td>${p.barcode || '-'}</td><td>${p.category || '-'}</td><td>${p.unit}</td><td>$${p.purchase_price?.toFixed(2)}</td><td class="green">$${p.sale_price?.toFixed(2)}</td><td>${p.min_quantity}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="total">إجمالي المنتجات: ${products.length}</div>
+        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
+      </body>
+      </html>
+    `;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
   return (
     <div className="space-y-6 animate-fadeIn" data-testid="products-page">
       {/* Header */}
