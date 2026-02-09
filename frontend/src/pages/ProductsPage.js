@@ -252,15 +252,27 @@ const ProductModal = ({ isOpen, onClose, product, onSave, warehouses }) => {
                 </p>
               </div>
             )}
-            
-            <div>
-              <label className="form-label">ملاحظات</label>
-              <textarea
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="form-input min-h-[80px] resize-none"
-                placeholder="ملاحظات إضافية..."
-              />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="form-label">تاريخ الإدخال</label>
+                <input
+                  type="date"
+                  value={formData.entry_date}
+                  onChange={(e) => setFormData({ ...formData, entry_date: e.target.value })}
+                  className="form-input"
+                  data-testid="product-entry-date-input"
+                />
+              </div>
+              <div>
+                <label className="form-label">ملاحظات</label>
+                <textarea
+                  value={formData.notes}
+                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                  className="form-input min-h-[60px] resize-none"
+                  placeholder="ملاحظات إضافية..."
+                />
+              </div>
             </div>
           </div>
           
