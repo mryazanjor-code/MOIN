@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, X, Loader2, CreditCard, ArrowDownCircle, ArrowUpCircle } from 'lucide-react';
+import { Plus, Trash2, X, Loader2, CreditCard, ArrowDownCircle, ArrowUpCircle, Printer } from 'lucide-react';
 import { getVouchers, createVoucher, deleteVoucher } from '../services/api';
 import { toast } from 'sonner';
 
