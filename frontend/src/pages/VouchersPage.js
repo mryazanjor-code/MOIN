@@ -115,7 +115,10 @@ export default function VouchersPage() {
     <div className="space-y-6 animate-fadeIn" data-testid="vouchers-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div><h1 className="text-3xl font-bold text-white flex items-center gap-3"><CreditCard size={32} className="text-yellow-500" />قيود القبض والصرف</h1><p className="text-zinc-400 mt-1">إدارة قيود القبض والصرف</p></div>
-        <button onClick={() => setModalOpen(true)} className="btn-gold flex items-center gap-2" data-testid="add-voucher-btn"><Plus size={20} />إنشاء قيد جديد</button>
+        <div className="flex gap-2">
+          <button onClick={() => setModalOpen(true)} className="btn-gold flex items-center gap-2" data-testid="add-voucher-btn"><Plus size={20} />إنشاء قيد جديد</button>
+          <button onClick={handlePrint} className="btn-outline flex items-center gap-2" data-testid="print-vouchers-btn"><Printer size={18} />طباعة</button>
+        </div>
       </div>
 
       {/* Summary Cards */}
