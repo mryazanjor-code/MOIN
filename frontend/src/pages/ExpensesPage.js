@@ -141,6 +141,7 @@ export default function ExpensesPage() {
         <div className="flex gap-2">
           <button onClick={() => setCategoryModalOpen(true)} className="btn-outline flex items-center gap-2"><FolderTree size={18} />فئة جديدة</button>
           <button onClick={() => setExpenseModalOpen(true)} className="btn-gold flex items-center gap-2" data-testid="add-expense-btn"><Plus size={20} />إضافة مصروف</button>
+          <button onClick={handlePrint} className="btn-outline flex items-center gap-2" data-testid="print-expenses-btn"><Printer size={18} />طباعة</button>
         </div>
       </div>
 
