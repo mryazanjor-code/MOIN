@@ -116,7 +116,17 @@ export default function ReturnsPage() {
     <div className="space-y-6 animate-fadeIn" data-testid="returns-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div><h1 className="text-3xl font-bold text-white flex items-center gap-3"><RefreshCw size={32} className="text-yellow-500" />المرتجعات</h1><p className="text-zinc-400 mt-1">إدارة مرتجعات المندوبين</p></div>
-        <button onClick={() => setModalOpen(true)} className="btn-gold flex items-center gap-2" data-testid="add-return-btn"><Plus size={20} />إنشاء مرتجع</button>
+        <div className="flex gap-2">
+          <button onClick={() => setModalOpen(true)} className="btn-gold flex items-center gap-2" data-testid="add-return-btn"><Plus size={20} />إنشاء مرتجع</button>
+          <button onClick={handlePrint} className="btn-outline flex items-center gap-2" data-testid="print-returns-btn"><Printer size={18} />طباعة</button>
+        </div>
+      </div>
+
+      {/* Date Filter */}
+      <div className="flex flex-wrap gap-4 items-center">
+        <div className="flex items-center gap-2 text-zinc-400"><Calendar size={18} />تصفية حسب التاريخ:</div>
+        <input type="date" value={dateFilter.from} onChange={(e) => setDateFilter({ ...dateFilter, from: e.target.value })} className="form-input w-40" placeholder="من" />
+        <input type="date" value={dateFilter.to} onChange={(e) => setDateFilter({ ...dateFilter, to: e.target.value })} className="form-input w-40" placeholder="إلى" />
       </div>
 
       <div className="stat-card flex items-center justify-between">
