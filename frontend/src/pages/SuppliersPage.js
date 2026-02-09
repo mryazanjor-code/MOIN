@@ -10,7 +10,8 @@ import {
   X,
   Loader2,
   Truck,
-  Calendar
+  Calendar,
+  Printer
 } from 'lucide-react';
 import { getSuppliers, createSupplier, updateSupplier, deleteSupplier } from '../services/api';
 import { toast } from 'sonner';
