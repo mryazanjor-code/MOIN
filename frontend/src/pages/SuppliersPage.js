@@ -22,7 +22,8 @@ const SupplierModal = ({ isOpen, onClose, supplier, onSave }) => {
     phone: '',
     email: '',
     address: '',
-    notes: ''
+    notes: '',
+    entry_date: new Date().toISOString().split('T')[0]
   });
   const [loading, setLoading] = useState(false);
 
@@ -33,10 +34,11 @@ const SupplierModal = ({ isOpen, onClose, supplier, onSave }) => {
         phone: supplier.phone || '',
         email: supplier.email || '',
         address: supplier.address || '',
-        notes: supplier.notes || ''
+        notes: supplier.notes || '',
+        entry_date: supplier.entry_date || new Date().toISOString().split('T')[0]
       });
     } else {
-      setFormData({ name: '', phone: '', email: '', address: '', notes: '' });
+      setFormData({ name: '', phone: '', email: '', address: '', notes: '', entry_date: new Date().toISOString().split('T')[0] });
     }
   }, [supplier]);
 
