@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, TrendingDown, DollarSign, Package, Users, Warehouse, FileText, Download } from 'lucide-react';
+import { BarChart3, TrendingUp, TrendingDown, DollarSign, Package, Users, Warehouse, FileText, Download, FileSpreadsheet } from 'lucide-react';
 import { getSalesReport, getPurchasesReport, getExpensesReport, getSalesRepsReport, getInventoryReport, getProfitLossReport, getWarehouses } from '../services/api';
 import { toast } from 'sonner';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png";
 
@@ -59,13 +61,136 @@ export default function ReportsPage() {
   useEffect(() => { fetchReports(); }, [dateRange]);
   useEffect(() => { fetchInventory(); }, [selectedWarehouse]);
 
-  const exportToExcel = (data, filename) => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `${filename}_${new Date().toISOString().split('T')[0]}.json`;
-    a.click(); URL.revokeObjectURL(url);
-    toast.success('تم تصدير التقرير بنجاح');
+  const exportToExcel = (data, filename, headers) => {
+    try {
+      // Prepare data for Excel
+      let excelData = [];
+      
+      if (Array.isArray(data)) {
+        excelData = data.map(item => {
+          const row = {};
+          headers.forEach(h => {
+            row[h.label] = item[h.key] !== undefined ? item[h.key] : '';
+          });
+          return row;
+        });
+      } else {
+        excelData = [data];
+      }
+      
+      // Create workbook and worksheet
+      const ws = XLSX.utils.json_to_sheet(excelData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'التقرير');
+      
+      // Set RTL direction and column widths
+      ws['!cols'] = headers.map(() => ({ wch: 20 }));
+      
+      // Generate Excel file
+      const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      saveAs(blob, `${filename}_${new Date().toISOString().split('T')[0]}.xlsx`);
+      
+      toast.success('تم تصدير التقرير إلى Excel بنجاح');
+    } catch (error) {
+      toast.error('حدث خطأ أثناء التصدير');
+      console.error(error);
+    }
+  };
+
+  const exportSalesReport = () => {
+    if (!salesReport?.invoices?.length) {
+      toast.error('لا توجد بيانات للتصدير');
+      return;
+    }
+    const headers = [
+      { key: 'invoice_number', label: 'رقم الفاتورة' },
+      { key: 'customer_name', label: 'العميل' },
+      { key: 'sales_rep_name', label: 'المندوب' },
+      { key: 'total', label: 'الإجمالي' },
+      { key: 'created_at', label: 'التاريخ' }
+    ];
+    const data = salesReport.invoices.map(inv => ({
+      ...inv,
+      created_at: new Date(inv.created_at).toLocaleDateString('ar-SA')
+    }));
+    exportToExcel(data, 'تقرير_المبيعات', headers);
+  };
+
+  const exportPurchasesReport = () => {
+    if (!purchasesReport?.invoices?.length) {
+      toast.error('لا توجد بيانات للتصدير');
+      return;
+    }
+    const headers = [
+      { key: 'invoice_number', label: 'رقم الفاتورة' },
+      { key: 'supplier_name', label: 'المورد' },
+      { key: 'warehouse_name', label: 'المستودع' },
+      { key: 'total', label: 'الإجمالي' },
+      { key: 'created_at', label: 'التاريخ' }
+    ];
+    const data = purchasesReport.invoices.map(inv => ({
+      ...inv,
+      created_at: new Date(inv.created_at).toLocaleDateString('ar-SA')
+    }));
+    exportToExcel(data, 'تقرير_المشتريات', headers);
+  };
+
+  const exportSalesRepsReport = () => {
+    if (!salesRepsReport?.length) {
+      toast.error('لا توجد بيانات للتصدير');
+      return;
+    }
+    const headers = [
+      { key: 'name', label: 'المندوب' },
+      { key: 'sales_count', label: 'عدد الفواتير' },
+      { key: 'total_sales', label: 'إجمالي المبيعات' },
+      { key: 'total_returns', label: 'إجمالي المرتجعات' },
+      { key: 'net_sales', label: 'صافي المبيعات' },
+      { key: 'commission_amount', label: 'العمولة' }
+    ];
+    exportToExcel(salesRepsReport, 'تقرير_المندوبين', headers);
+  };
+
+  const exportInventoryReport = () => {
+    if (!inventoryReport?.stock?.length) {
+      toast.error('لا توجد بيانات للتصدير');
+      return;
+    }
+    const headers = [
+      { key: 'product_name', label: 'المنتج' },
+      { key: 'product_barcode', label: 'الباركود' },
+      { key: 'warehouse_name', label: 'المستودع' },
+      { key: 'quantity', label: 'الكمية' },
+      { key: 'purchase_price', label: 'سعر الشراء' },
+      { key: 'sale_price', label: 'سعر البيع' },
+      { key: 'total_value', label: 'القيمة الإجمالية' }
+    ];
+    exportToExcel(inventoryReport.stock, 'تقرير_المخزون', headers);
+  };
+
+  const exportProfitLossReport = () => {
+    if (!profitLossReport) {
+      toast.error('لا توجد بيانات للتصدير');
+      return;
+    }
+    const data = [
+      { البند: 'إجمالي المبيعات', القيمة: profitLossReport.revenue?.sales || 0 },
+      { البند: 'المرتجعات', القيمة: -(profitLossReport.revenue?.returns || 0) },
+      { البند: 'صافي المبيعات', القيمة: profitLossReport.revenue?.net_sales || 0 },
+      { البند: 'تكلفة البضاعة المباعة', القيمة: -(profitLossReport.costs?.purchases || 0) },
+      { البند: 'مجمل الربح', القيمة: profitLossReport.costs?.gross_profit || 0 },
+      { البند: 'المصاريف التشغيلية', القيمة: -(profitLossReport.expenses?.total || 0) },
+      { البند: 'صافي الربح/الخسارة', القيمة: profitLossReport.net_profit || 0 }
+    ];
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'الأرباح والخسائر');
+    ws['!cols'] = [{ wch: 25 }, { wch: 15 }];
+    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    saveAs(blob, `تقرير_الأرباح_والخسائر_${new Date().toISOString().split('T')[0]}.xlsx`);
+    toast.success('تم تصدير التقرير إلى Excel بنجاح');
   };
 
   const tabs = [
