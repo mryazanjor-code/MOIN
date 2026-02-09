@@ -751,26 +751,55 @@ export default function SaleInvoicesPage() {
           </h1>
           <p className="text-zinc-400 mt-1">إدارة فواتير بيع المنتجات</p>
         </div>
-        <button
-          onClick={() => setCreateModalOpen(true)}
-          className="btn-gold flex items-center gap-2 w-fit"
-          data-testid="create-sale-invoice-btn"
-        >
-          <Plus size={20} />
-          إنشاء فاتورة بيع
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setCreateModalOpen(true)}
+            className="btn-gold flex items-center gap-2 w-fit"
+            data-testid="create-sale-invoice-btn"
+          >
+            <Plus size={20} />
+            إنشاء فاتورة بيع
+          </button>
+          <button
+            onClick={handlePrintList}
+            className="btn-outline flex items-center gap-2 w-fit"
+            data-testid="print-sale-invoices-btn"
+          >
+            <Printer size={18} />
+            طباعة
+          </button>
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="بحث بالرقم أو العميل أو المندوب..."
-          className="search-input pr-10"
-          data-testid="invoice-search-input"
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 items-center">
+        <div className="relative max-w-md flex-1">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="بحث بالرقم أو العميل أو المندوب..."
+            className="search-input pr-10"
+            data-testid="invoice-search-input"
+          />
+        </div>
+        <div className="flex items-center gap-2 text-zinc-400">
+          <Calendar size={18} />
+          من:
+        </div>
+        <input 
+          type="date" 
+          value={dateFilter.from} 
+          onChange={(e) => setDateFilter({ ...dateFilter, from: e.target.value })} 
+          className="form-input w-40" 
+        />
+        <div className="text-zinc-400">إلى:</div>
+        <input 
+          type="date" 
+          value={dateFilter.to} 
+          onChange={(e) => setDateFilter({ ...dateFilter, to: e.target.value })} 
+          className="form-input w-40" 
         />
       </div>
 
