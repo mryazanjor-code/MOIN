@@ -33,6 +33,7 @@ const SalesRepModal = ({ isOpen, onClose, salesRep, onSave }) => {
               <div><label className="form-label">البريد الإلكتروني</label><input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="form-input" /></div>
             </div>
             <div><label className="form-label">نسبة العمولة (%)</label><input type="number" step="0.1" min="0" max="100" value={formData.commission_rate} onChange={(e) => setFormData({ ...formData, commission_rate: parseFloat(e.target.value) || 0 })} className="form-input" /></div>
+            <div><label className="form-label">تاريخ الإدخال</label><input type="date" value={formData.entry_date} onChange={(e) => setFormData({ ...formData, entry_date: e.target.value })} className="form-input" /></div>
             <div><label className="form-label">ملاحظات</label><textarea value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} className="form-input min-h-[80px] resize-none" /></div>
           </div>
           <div className="modal-footer"><button type="button" onClick={onClose} className="btn-outline">إلغاء</button><button type="submit" disabled={loading} className="btn-gold flex items-center gap-2">{loading && <Loader2 size={18} className="animate-spin" />}{salesRep ? 'تحديث' : 'إضافة'}</button></div>
