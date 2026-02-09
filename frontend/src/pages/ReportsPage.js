@@ -298,7 +298,7 @@ export default function ReportsPage() {
       {/* Sales Reps Tab */}
       {activeTab === 'sales-reps' && (
         <div className="stat-card overflow-hidden p-0">
-          <div className="p-4 border-b border-zinc-800 flex justify-between"><h3 className="text-lg font-semibold text-white">أداء المندوبين</h3><button onClick={() => exportToExcel(salesRepsReport, 'sales_reps')} className="btn-outline flex items-center gap-2"><Download size={16} />تصدير</button></div>
+          <div className="p-4 border-b border-zinc-800 flex justify-between"><h3 className="text-lg font-semibold text-white">أداء المندوبين</h3><button onClick={exportSalesRepsReport} className="btn-outline flex items-center gap-2"><FileSpreadsheet size={16} />تصدير Excel</button></div>
           {salesRepsReport?.length > 0 ? (<div className="overflow-x-auto"><table className="data-table"><thead><tr><th>المندوب</th><th>الفواتير</th><th>المبيعات</th><th>المرتجعات</th><th>الصافي</th><th>العمولة</th></tr></thead><tbody>{salesRepsReport.map((rep, i) => (<tr key={i}><td className="text-white font-medium">{rep.name}</td><td className="text-zinc-300">{rep.sales_count}</td><td className="text-green-500">${rep.total_sales?.toFixed(2)}</td><td className="text-red-500">${rep.total_returns?.toFixed(2)}</td><td className={rep.net_sales >= 0 ? 'text-green-500' : 'text-red-500'}>${rep.net_sales?.toFixed(2)}</td><td className="text-yellow-500">${rep.commission_amount?.toFixed(2)}</td></tr>))}</tbody></table></div>) : (<p className="text-zinc-500 text-center py-8">لا توجد بيانات</p>)}
         </div>
       )}
