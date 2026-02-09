@@ -107,7 +107,41 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
               <div><label className="form-label">المستودع *</label><select value={formData.warehouse_id} onChange={(e) => { const w = warehouses.find(x => x.id === e.target.value); setFormData({ ...formData, warehouse_id: e.target.value, warehouse_name: w?.name || '' }); }} className="form-input"><option value="">اختر المستودع</option>{warehouses.map((w) => (<option key={w.id} value={w.id}>{w.name}</option>))}</select></div>
               <div><label className="form-label">تاريخ الفاتورة</label><input type="date" value={formData.invoice_date} onChange={(e) => setFormData({ ...formData, invoice_date: e.target.value })} className="form-input" /></div>
             </div>
-            <div><label className="form-label">اختر المنتجات</label><div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-2 bg-zinc-800/30 rounded-lg">{products.map((p) => (<button key={p.id} type="button" onClick={() => addItem(p)} className="text-right p-2 rounded border border-zinc-700 hover:border-yellow-500/50"><p className="text-white text-sm truncate">{p.name}</p><p className="text-green-500 text-xs">${p.purchase_price}</p></button>))}</div></div>
+            <div>
+              <label className="form-label">اختر المنتجات</label>
+              <div className="mb-2">
+                <input
+                  type="text"
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  placeholder="ابحث عن منتج بالاسم أو الباركود..."
+                  className="form-input w-full"
+                  data-testid="product-search-input"
+                />
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-2 bg-zinc-800/30 rounded-lg border border-zinc-700">
+                {filteredProducts.length === 0 ? (
+                  <div className="col-span-full text-center py-4 text-zinc-400">
+                    <Package size={24} className="mx-auto mb-2" />
+                    <p>لا توجد منتجات</p>
+                  </div>
+                ) : (
+                  filteredProducts.map((p) => (
+                    <button 
+                      key={p.id} 
+                      type="button" 
+                      onClick={() => addItem(p)} 
+                      className="text-right p-3 rounded border border-zinc-700 hover:border-yellow-500/50 hover:bg-zinc-800/50 transition-all"
+                      data-testid={`product-btn-${p.id}`}
+                    >
+                      <p className="text-white text-sm font-medium truncate">{p.name}</p>
+                      <p className="text-green-500 text-xs mt-1">${p.purchase_price?.toFixed(2)}</p>
+                      {p.barcode && <p className="text-zinc-500 text-xs font-mono mt-1">{p.barcode}</p>}
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
             {formData.items.length > 0 && (<div className="overflow-x-auto"><table className="data-table"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody>{formData.items.map((item, i) => (<tr key={i}><td className="text-white">{item.product_name}</td><td><input type="number" min="1" value={item.quantity} onChange={(e) => updateItemQuantity(i, parseInt(e.target.value) || 1)} className="form-input w-20 text-center" /></td><td className="text-zinc-300">${item.unit_price?.toFixed(2)}</td><td className="text-green-500 font-semibold">${item.total?.toFixed(2)}</td><td><button type="button" onClick={() => removeItem(i)} className="text-red-500"><X size={18} /></button></td></tr>))}</tbody></table></div>)}
             <div className="bg-zinc-800/50 rounded-lg p-4 space-y-3">
               <div className="flex justify-between"><span className="text-zinc-400">المجموع:</span><span className="text-white">${formData.subtotal?.toFixed(2)}</span></div>
