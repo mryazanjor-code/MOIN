@@ -9,7 +9,8 @@ import {
   Package,
   Barcode,
   AlertTriangle,
-  Calendar
+  Calendar,
+  Printer
 } from 'lucide-react';
 import { getProducts, createProduct, updateProduct, deleteProduct, getWarehouses } from '../services/api';
 import { toast } from 'sonner';
