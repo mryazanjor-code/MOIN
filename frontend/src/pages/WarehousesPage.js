@@ -25,6 +25,7 @@ const WarehouseModal = ({ isOpen, onClose, warehouse, onSave }) => {
     name: '',
     code: '',
     location: '',
+    warehouse_type: 'عادي',
     is_damaged: false,
     notes: ''
   });
@@ -36,11 +37,12 @@ const WarehouseModal = ({ isOpen, onClose, warehouse, onSave }) => {
         name: warehouse.name || '',
         code: warehouse.code || '',
         location: warehouse.location || '',
+        warehouse_type: warehouse.warehouse_type || 'عادي',
         is_damaged: warehouse.is_damaged || false,
         notes: warehouse.notes || ''
       });
     } else {
-      setFormData({ name: '', code: '', location: '', is_damaged: false, notes: '' });
+      setFormData({ name: '', code: '', location: '', warehouse_type: 'عادي', is_damaged: false, notes: '' });
     }
   }, [warehouse]);
 
