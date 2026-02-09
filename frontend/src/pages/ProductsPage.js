@@ -331,6 +331,7 @@ export default function ProductsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, product: null });
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
 
@@ -373,6 +374,11 @@ export default function ProductsPage() {
       toast.error(error.message);
     }
     setDeleteModal({ open: false, product: null });
+  };
+
+  const handleBarcodeScan = (barcode) => {
+    setSearch(barcode);
+    toast.success(`تم مسح الباركود: ${barcode}`);
   };
 
   const openEditModal = (product) => {
