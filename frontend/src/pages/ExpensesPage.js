@@ -76,6 +76,48 @@ export default function ExpensesPage() {
   const [dateFilter, setDateFilter] = useState({ from: '', to: '' });
   const [categoryFilter, setCategoryFilter] = useState('');
 
+  const handlePrint = () => {
+    const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const printContent = `
+      <html dir="rtl">
+      <head>
+        <title>تقرير المصاريف - MOIN</title>
+        <style>
+          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
+          h1 { text-align: center; color: #333; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .logo { width: 80px; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+          th { background: #f5f5f5; font-weight: bold; }
+          .total { margin-top: 20px; font-weight: bold; font-size: 18px; color: #c00; }
+          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
+          <h1>MOIN INTERNATIONAL TRADE</h1>
+          <h2>تقرير المصاريف</h2>
+          ${dateFilter.from || dateFilter.to ? `<p>الفترة: ${dateFilter.from || 'البداية'} - ${dateFilter.to || 'النهاية'}</p>` : ''}
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>التاريخ</th><th>الفئة</th><th>الوصف</th><th>المبلغ</th></tr></thead>
+          <tbody>
+            ${expenses.map((e, i) => `<tr><td>${i + 1}</td><td>${e.date}</td><td>${e.category_name}</td><td>${e.description}</td><td style="color:red">$${e.amount?.toFixed(2)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="total">إجمالي المصاريف: $${totalExpenses.toFixed(2)}</div>
+        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
+      </body>
+      </html>
+    `;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
   const fetchData = async () => {
     try {
       const [expData, catData] = await Promise.all([getExpenses({ category_id: categoryFilter, from_date: dateFilter.from, to_date: dateFilter.to }), getExpenseCategories()]);
