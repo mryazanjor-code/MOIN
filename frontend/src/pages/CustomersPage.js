@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Plus, 
   Search, 
@@ -10,7 +10,8 @@ import {
   DollarSign,
   X,
   Loader2,
-  Calendar
+  Calendar,
+  Printer
 } from 'lucide-react';
 import { getCustomers, createCustomer, updateCustomer, deleteCustomer } from '../services/api';
 import { toast } from 'sonner';
@@ -121,6 +122,17 @@ const CustomerModal = ({ isOpen, onClose, customer, onSave }) => {
                 className="form-input"
                 placeholder="العنوان"
                 data-testid="customer-address-input"
+              />
+            </div>
+            
+            <div>
+              <label className="form-label">تاريخ الإدخال</label>
+              <input
+                type="date"
+                value={formData.entry_date}
+                onChange={(e) => setFormData({ ...formData, entry_date: e.target.value })}
+                className="form-input"
+                data-testid="customer-date-input"
               />
             </div>
             
