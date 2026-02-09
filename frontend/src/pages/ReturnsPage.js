@@ -7,7 +7,15 @@ const ReturnModal = ({ isOpen, onClose, onSave }) => {
   const [salesReps, setSalesReps] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({ sales_rep_id: '', sales_rep_name: '', items: [], total: 0, reason: '', notes: '' });
+  const [formData, setFormData] = useState({ 
+    sales_rep_id: '', 
+    sales_rep_name: '', 
+    items: [], 
+    total: 0, 
+    reason: '', 
+    notes: '',
+    return_date: new Date().toISOString().split('T')[0]
+  });
 
   useEffect(() => { const fetchData = async () => { const [reps, prods] = await Promise.all([getSalesReps(), getProducts()]); setSalesReps(reps); setProducts(prods); }; if (isOpen) fetchData(); }, [isOpen]);
 
