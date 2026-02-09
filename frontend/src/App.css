@@ -260,8 +260,14 @@ body {
 /* Mobile responsive */
 @media (max-width: 768px) {
   .sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 280px;
     transform: translateX(100%);
     transition: transform 0.3s ease;
+    z-index: 50;
   }
   
   .sidebar.open {
@@ -270,7 +276,146 @@ body {
   
   .main-content {
     margin-right: 0;
-    padding: 1rem;
+    padding: 0.75rem;
+  }
+  
+  /* Mobile header */
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: #18181b;
+    border-bottom: 1px solid #27272a;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  
+  /* Mobile menu button */
+  .menu-btn {
+    display: flex;
+    padding: 0.5rem;
+    background: #27272a;
+    border-radius: 0.5rem;
+  }
+  
+  /* Mobile overlay */
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 45;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  
+  .sidebar-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  /* Modal adjustments for mobile */
+  .modal-content {
+    width: 95% !important;
+    max-width: 95% !important;
+    margin: 0.5rem;
+    max-height: 90vh;
+  }
+  
+  .modal-body {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  
+  /* Form inputs on mobile */
+  .form-input, .search-input {
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+  
+  /* Tables responsive */
+  .data-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .data-table th,
+  .data-table td {
+    padding: 0.5rem;
+    font-size: 0.75rem;
+  }
+  
+  /* Stat cards on mobile */
+  .stat-card {
+    padding: 0.75rem;
+  }
+  
+  /* Buttons on mobile */
+  .btn-gold, .btn-outline {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  
+  /* Hide certain elements on mobile */
+  .hide-mobile {
+    display: none !important;
+  }
+  
+  /* Stack buttons vertically on small screens */
+  .flex.gap-2 {
+    flex-wrap: wrap;
+  }
+  
+  /* Bottom navigation for mobile */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #18181b;
+    border-top: 1px solid #27272a;
+    display: flex;
+    justify-content: space-around;
+    padding: 0.5rem;
+    z-index: 40;
+  }
+  
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem;
+    color: #71717a;
+    font-size: 0.625rem;
+  }
+  
+  .bottom-nav-item.active {
+    color: #EAB308;
+  }
+}
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+  .main-content {
+    padding: 0.5rem;
+  }
+  
+  h1 {
+    font-size: 1.25rem !important;
+  }
+  
+  .stat-card {
+    padding: 0.5rem;
+  }
+  
+  .modal-content {
+    margin: 0.25rem;
+  }
+  
+  .grid-cols-2 {
+    grid-template-columns: 1fr;
   }
 }
 
