@@ -116,10 +116,11 @@ export default function PurchaseInvoicesPage() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, invoice: null });
+  const [dateFilter, setDateFilter] = useState({ from: '', to: '' });
 
-  const fetchInvoices = async () => { try { const data = await getPurchaseInvoices({ search }); setInvoices(data); } catch (error) { toast.error(error.message); } finally { setLoading(false); } };
+  const fetchInvoices = async () => { try { const data = await getPurchaseInvoices({ search, from_date: dateFilter.from, to_date: dateFilter.to }); setInvoices(data); } catch (error) { toast.error(error.message); } finally { setLoading(false); } };
 
-  useEffect(() => { fetchInvoices(); }, [search]);
+  useEffect(() => { fetchInvoices(); }, [search, dateFilter]);
 
   const handleCreate = async (formData) => { await createPurchaseInvoice(formData); toast.success('تم إنشاء الفاتورة بنجاح'); fetchInvoices(); };
 
@@ -127,13 +128,67 @@ export default function PurchaseInvoicesPage() {
 
   const viewInvoice = async (invoice) => { try { const full = await getPurchaseInvoice(invoice.id); setSelectedInvoice(full); setViewModalOpen(true); } catch (error) { toast.error(error.message); } };
 
+  const handlePrint = () => {
+    const totalPurchases = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+    const printContent = `
+      <html dir="rtl">
+      <head>
+        <title>تقرير فواتير الشراء - MOIN</title>
+        <style>
+          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
+          h1 { text-align: center; color: #333; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .logo { width: 80px; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+          th { background: #f5f5f5; font-weight: bold; }
+          .green { color: green; }
+          .total { margin-top: 20px; font-weight: bold; font-size: 18px; }
+          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
+          <h1>MOIN INTERNATIONAL TRADE</h1>
+          <h2>تقرير فواتير الشراء</h2>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>رقم الفاتورة</th><th>المورد</th><th>المستودع</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+          <tbody>
+            ${invoices.map((inv, i) => `<tr><td>${i + 1}</td><td>${inv.invoice_number}</td><td>${inv.supplier_name}</td><td>${inv.warehouse_name}</td><td class="green">$${inv.total?.toFixed(2)}</td><td>${new Date(inv.created_at).toLocaleDateString('ar-SA')}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="total">إجمالي المشتريات: $${totalPurchases.toFixed(2)}</div>
+        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
+      </body>
+      </html>
+    `;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
   return (
     <div className="space-y-6 animate-fadeIn" data-testid="purchase-invoices-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div><h1 className="text-3xl font-bold text-white flex items-center gap-3"><ShoppingCart size={32} className="text-yellow-500" />فواتير الشراء</h1><p className="text-zinc-400 mt-1">إدارة فواتير شراء المنتجات</p></div>
-        <button onClick={() => setCreateModalOpen(true)} className="btn-gold flex items-center gap-2 w-fit" data-testid="create-purchase-invoice-btn"><Plus size={20} />إنشاء فاتورة شراء</button>
+        <div className="flex gap-2">
+          <button onClick={() => setCreateModalOpen(true)} className="btn-gold flex items-center gap-2 w-fit" data-testid="create-purchase-invoice-btn"><Plus size={20} />إنشاء فاتورة شراء</button>
+          <button onClick={handlePrint} className="btn-outline flex items-center gap-2 w-fit" data-testid="print-purchase-invoices-btn"><Printer size={18} />طباعة</button>
+        </div>
       </div>
-      <div className="relative max-w-md"><Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} /><input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="بحث..." className="search-input pr-10" /></div>
+      
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 items-center">
+        <div className="relative max-w-md flex-1"><Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} /><input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="بحث..." className="search-input pr-10" /></div>
+        <div className="flex items-center gap-2 text-zinc-400"><Calendar size={18} />من:</div>
+        <input type="date" value={dateFilter.from} onChange={(e) => setDateFilter({ ...dateFilter, from: e.target.value })} className="form-input w-40" />
+        <div className="text-zinc-400">إلى:</div>
+        <input type="date" value={dateFilter.to} onChange={(e) => setDateFilter({ ...dateFilter, to: e.target.value })} className="form-input w-40" />
+      </div>
+      
       <div className="stat-card overflow-hidden p-0">
         {loading ? (<div className="flex items-center justify-center py-12"><div className="w-10 h-10 border-4 border-yellow-500/30 border-t-yellow-500 rounded-full animate-spin" /></div>) : invoices.length === 0 ? (<div className="text-center py-12"><ShoppingCart size={24} className="text-zinc-500 mx-auto mb-4" /><p className="text-zinc-400">لا توجد فواتير شراء</p></div>) : (
           <div className="overflow-x-auto"><table className="data-table"><thead><tr><th>رقم الفاتورة</th><th>المورد</th><th>المستودع</th><th>الإجمالي</th><th>التاريخ</th><th>الإجراءات</th></tr></thead><tbody>
