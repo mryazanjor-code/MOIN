@@ -26,7 +26,8 @@ const ProductModal = ({ isOpen, onClose, product, onSave, warehouses }) => {
     min_quantity: 10,
     initial_quantity: 0,
     warehouse_id: '',
-    notes: ''
+    notes: '',
+    entry_date: new Date().toISOString().split('T')[0]
   });
   const [loading, setLoading] = useState(false);
 
@@ -42,7 +43,8 @@ const ProductModal = ({ isOpen, onClose, product, onSave, warehouses }) => {
         min_quantity: product.min_quantity || 10,
         initial_quantity: 0,
         warehouse_id: '',
-        notes: product.notes || ''
+        notes: product.notes || '',
+        entry_date: product.entry_date || new Date().toISOString().split('T')[0]
       });
     } else {
       setFormData({
@@ -55,7 +57,8 @@ const ProductModal = ({ isOpen, onClose, product, onSave, warehouses }) => {
         min_quantity: 10,
         initial_quantity: 0,
         warehouse_id: '',
-        notes: ''
+        notes: '',
+        entry_date: new Date().toISOString().split('T')[0]
       });
     }
   }, [product]);
