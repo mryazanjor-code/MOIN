@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, X, Loader2, RefreshCw, Package } from 'lucide-react';
+import { Plus, Trash2, X, Loader2, RefreshCw, Package, Printer, Calendar } from 'lucide-react';
 import { getReturns, createReturn, getSalesReps, getProducts } from '../services/api';
 import { toast } from 'sonner';
 
