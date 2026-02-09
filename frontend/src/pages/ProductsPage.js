@@ -633,6 +633,12 @@ export default function ProductsPage() {
         onClose={() => setScannerOpen(false)}
         onScan={handleBarcodeScan}
       />
+
+      <BarcodePrintModal
+        isOpen={labelPrintOpen}
+        onClose={() => setLabelPrintOpen(false)}
+        products={products}
+      />
     </div>
   );
 }
