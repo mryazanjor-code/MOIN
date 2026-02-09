@@ -328,6 +328,14 @@ export default function CustomersPage() {
           <Plus size={20} />
           إضافة عميل جديد
         </button>
+        <button
+          onClick={handlePrint}
+          className="btn-outline flex items-center gap-2 w-fit"
+          data-testid="print-customers-btn"
+        >
+          <Printer size={20} />
+          طباعة
+        </button>
       </div>
 
       {/* Search */}
