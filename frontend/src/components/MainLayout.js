@@ -95,12 +95,15 @@ export default function MainLayout() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-zinc-950/95 backdrop-blur border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="text-zinc-400 hover:text-yellow-500 p-2"
+          className="text-zinc-400 hover:text-yellow-500 p-2 bg-zinc-800 rounded-lg"
           data-testid="mobile-menu-toggle"
         >
           {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
-        <img src={COMPANY_LOGO} alt="MOIN" className="h-10 w-10 rounded-full" />
+        <div className="flex items-center gap-2">
+          <img src={COMPANY_LOGO} alt="MOIN" className="h-8 w-8 rounded-full" />
+          <span className="text-yellow-500 font-bold text-sm">MOIN</span>
+        </div>
         <div className="relative">
           <button
             onClick={() => setShowAlerts(!showAlerts)}
@@ -109,14 +112,24 @@ export default function MainLayout() {
           >
             <Bell size={24} />
             {stockAlerts.length > 0 && (
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+              <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">
+                {stockAlerts.length > 9 ? '9+' : stockAlerts.length}
+              </span>
             )}
           </button>
         </div>
       </div>
 
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="lg:hidden fixed inset-0 bg-black/60 z-30"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className={`fixed right-0 top-0 h-full w-64 bg-zinc-950/95 backdrop-blur border-l border-zinc-800 z-40 transform transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      <aside className={`fixed right-0 top-0 h-full w-72 bg-zinc-950/98 backdrop-blur-lg border-l border-zinc-800 z-40 transform transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : 'translate-x-full'} overflow-y-auto`}>
         {/* Logo Section */}
         <div className="p-6 border-b border-zinc-800">
           <div className="flex items-center gap-3">
