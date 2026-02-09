@@ -315,14 +315,24 @@ export default function SuppliersPage() {
           <h1 className="text-3xl font-bold text-white">الموردين</h1>
           <p className="text-zinc-400 mt-1">إدارة بيانات الموردين</p>
         </div>
-        <button
-          onClick={openCreateModal}
-          className="btn-gold flex items-center gap-2 w-fit"
-          data-testid="add-supplier-btn"
-        >
-          <Plus size={20} />
-          إضافة مورد جديد
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={openCreateModal}
+            className="btn-gold flex items-center gap-2 w-fit"
+            data-testid="add-supplier-btn"
+          >
+            <Plus size={20} />
+            إضافة مورد جديد
+          </button>
+          <button
+            onClick={handlePrint}
+            className="btn-outline flex items-center gap-2 w-fit"
+            data-testid="print-suppliers-btn"
+          >
+            <Printer size={20} />
+            طباعة
+          </button>
+        </div>
       </div>
 
       {/* Search */}
