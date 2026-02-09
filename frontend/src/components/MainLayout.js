@@ -209,7 +209,7 @@ export default function MainLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="lg:mr-64 min-h-screen pt-16 lg:pt-0">
+      <main className="lg:mr-72 min-h-screen pt-16 lg:pt-0 pb-4">
         {/* Desktop Header */}
         <header className="hidden lg:flex items-center justify-between px-8 py-4 border-b border-zinc-800 bg-zinc-950/50 backdrop-blur sticky top-0 z-30">
           <div>
