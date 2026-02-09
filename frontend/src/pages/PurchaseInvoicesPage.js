@@ -15,6 +15,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
   const [warehouses, setWarehouses] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [productSearch, setProductSearch] = useState('');
   
   const [formData, setFormData] = useState({
     supplier_id: '', supplier_name: '', warehouse_id: '', warehouse_name: '',
@@ -31,8 +32,21 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
         setSuppliers(suppliersData); setWarehouses(warehousesData); setProducts(productsData);
       } catch (error) { console.error(error); }
     };
-    if (isOpen) fetchData();
+    if (isOpen) {
+      fetchData();
+      setFormData({
+        supplier_id: '', supplier_name: '', warehouse_id: '', warehouse_name: '',
+        items: [], subtotal: 0, discount: 0, total: 0, payment_status: 'غير مدفوع', notes: '',
+        invoice_date: new Date().toISOString().split('T')[0]
+      });
+      setProductSearch('');
+    }
   }, [isOpen]);
+
+  const filteredProducts = products.filter(p => 
+    p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
+    (p.barcode && p.barcode.includes(productSearch))
+  );
 
   const calculateTotals = (items, discount) => {
     const subtotal = items.reduce((sum, item) => sum + item.total, 0);
