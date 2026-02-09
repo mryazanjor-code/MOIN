@@ -447,6 +447,14 @@ export default function ProductsPage() {
         </div>
         <div className="flex gap-2">
           <button
+            onClick={() => setScannerOpen(true)}
+            className="btn-outline flex items-center gap-2 w-fit"
+            data-testid="scan-barcode-btn"
+          >
+            <ScanLine size={18} />
+            مسح باركود
+          </button>
+          <button
             onClick={openCreateModal}
             className="btn-gold flex items-center gap-2 w-fit"
             data-testid="add-product-btn"
