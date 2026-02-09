@@ -106,7 +106,7 @@ export default function ReturnsPage() {
 
   const fetchReturns = async () => { try { const data = await getReturns({ from_date: dateFilter.from, to_date: dateFilter.to }); setReturns(data); } catch (error) { toast.error(error.message); } finally { setLoading(false); } };
 
-  useEffect(() => { fetchReturns(); }, []);
+  useEffect(() => { fetchReturns(); }, [dateFilter]);
 
   const handleCreate = async (data) => { await createReturn(data); toast.success('تم إنشاء المرتجع بنجاح'); fetchReturns(); };
 
