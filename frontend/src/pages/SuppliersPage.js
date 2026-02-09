@@ -200,6 +200,66 @@ export default function SuppliersPage() {
     return new Date(dateStr).toLocaleDateString('ar-SA');
   };
 
+  const handlePrint = () => {
+    const printContent = `
+      <html dir="rtl">
+      <head>
+        <title>قائمة الموردين - MOIN</title>
+        <style>
+          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
+          h1 { text-align: center; color: #333; margin-bottom: 20px; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .logo { width: 80px; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+          th { background: #f5f5f5; font-weight: bold; }
+          .total { margin-top: 20px; text-align: left; font-weight: bold; }
+          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
+          <h1>MOIN INTERNATIONAL TRADE</h1>
+          <h2>قائمة الموردين</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>رقم الهاتف</th>
+              <th>البريد الإلكتروني</th>
+              <th>العنوان</th>
+              <th>الرصيد</th>
+              <th>تاريخ الإضافة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${suppliers.map((s, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${s.name}</td>
+                <td>${s.phone || '-'}</td>
+                <td>${s.email || '-'}</td>
+                <td>${s.address || '-'}</td>
+                <td style="color: ${s.balance > 0 ? 'red' : 'green'}">$${Math.abs(s.balance || 0).toFixed(2)}</td>
+                <td>${formatDate(s.created_at)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="total">إجمالي الموردين: ${suppliers.length}</div>
+        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')} - ${new Date().toLocaleTimeString('ar-SA')}</div>
+      </body>
+      </html>
+    `;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
   const fetchSuppliers = async () => {
     try {
       const data = await getSuppliers(search);
