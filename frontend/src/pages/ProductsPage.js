@@ -422,14 +422,24 @@ export default function ProductsPage() {
           <h1 className="text-3xl font-bold text-white">المنتجات</h1>
           <p className="text-zinc-400 mt-1">إدارة المنتجات والأصناف</p>
         </div>
-        <button
-          onClick={openCreateModal}
-          className="btn-gold flex items-center gap-2 w-fit"
-          data-testid="add-product-btn"
-        >
-          <Plus size={20} />
-          إضافة منتج جديد
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={openCreateModal}
+            className="btn-gold flex items-center gap-2 w-fit"
+            data-testid="add-product-btn"
+          >
+            <Plus size={20} />
+            إضافة منتج جديد
+          </button>
+          <button
+            onClick={handlePrint}
+            className="btn-outline flex items-center gap-2 w-fit"
+            data-testid="print-products-btn"
+          >
+            <Printer size={18} />
+            طباعة
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
