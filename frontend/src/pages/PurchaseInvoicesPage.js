@@ -1,0 +1,146 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Plus, Search, Eye, Trash2, X, Loader2, ShoppingCart, Package
+} from 'lucide-react';
+import { 
+  getPurchaseInvoices, getPurchaseInvoice, createPurchaseInvoice, deletePurchaseInvoice,
+  getSuppliers, getWarehouses, getProducts
+} from '../services/api';
+import { toast } from 'sonner';
+
+const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png";
+
+const InvoiceModal = ({ isOpen, onClose, onSave }) => {
+  const [suppliers, setSuppliers] = useState([]);
+  const [warehouses, setWarehouses] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    supplier_id: '', supplier_name: '', warehouse_id: '', warehouse_name: '',
+    items: [], subtotal: 0, discount: 0, total: 0, payment_status: 'غير مدفوع', notes: ''
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [suppliersData, warehousesData, productsData] = await Promise.all([
+          getSuppliers(), getWarehouses(false), getProducts()
+        ]);
+        setSuppliers(suppliersData); setWarehouses(warehousesData); setProducts(productsData);
+      } catch (error) { console.error(error); }
+    };
+    if (isOpen) fetchData();
+  }, [isOpen]);
+
+  const calculateTotals = (items, discount) => {
+    const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+    return { subtotal, total: subtotal - discount };
+  };
+
+  const addItem = (product) => {
+    const existingIndex = formData.items.findIndex(i => i.product_id === product.id);
+    if (existingIndex > -1) {
+      const newItems = [...formData.items];
+      newItems[existingIndex].quantity += 1;
+      newItems[existingIndex].total = newItems[existingIndex].quantity * newItems[existingIndex].unit_price;
+      const totals = calculateTotals(newItems, formData.discount);
+      setFormData({ ...formData, items: newItems, ...totals });
+    } else {
+      const newItem = { product_id: product.id, product_name: product.name, quantity: 1, unit_price: product.purchase_price, total: product.purchase_price };
+      const newItems = [...formData.items, newItem];
+      const totals = calculateTotals(newItems, formData.discount);
+      setFormData({ ...formData, items: newItems, ...totals });
+    }
+  };
+
+  const updateItemQuantity = (index, quantity) => {
+    const newItems = [...formData.items];
+    newItems[index].quantity = quantity;
+    newItems[index].total = quantity * newItems[index].unit_price;
+    const totals = calculateTotals(newItems, formData.discount);
+    setFormData({ ...formData, items: newItems, ...totals });
+  };
+
+  const removeItem = (index) => {
+    const newItems = formData.items.filter((_, i) => i !== index);
+    const totals = calculateTotals(newItems, formData.discount);
+    setFormData({ ...formData, items: newItems, ...totals });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.supplier_id || !formData.warehouse_id) { toast.error('يرجى تحديد المورد والمستودع'); return; }
+    if (formData.items.length === 0) { toast.error('يرجى إضافة منتج واحد على الأقل'); return; }
+    setLoading(true);
+    try { await onSave(formData); onClose(); } catch (error) { toast.error(error.message); } finally { setLoading(false); }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content max-w-4xl max-h-[95vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header sticky top-0 bg-zinc-900 z-10">
+          <h2 className="text-xl font-bold text-white flex items-center gap-2"><ShoppingCart size={24} className="text-yellow-500" />إنشاء فاتورة شراء</h2>
+          <button onClick={onClose} className="text-zinc-400 hover:text-white"><X size={24} /></button>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="modal-body space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label className="form-label">المورد *</label><select value={formData.supplier_id} onChange={(e) => { const s = suppliers.find(x => x.id === e.target.value); setFormData({ ...formData, supplier_id: e.target.value, supplier_name: s?.name || '' }); }} className="form-input"><option value="">اختر المورد</option>{suppliers.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}</select></div>
+              <div><label className="form-label">المستودع *</label><select value={formData.warehouse_id} onChange={(e) => { const w = warehouses.find(x => x.id === e.target.value); setFormData({ ...formData, warehouse_id: e.target.value, warehouse_name: w?.name || '' }); }} className="form-input"><option value="">اختر المستودع</option>{warehouses.map((w) => (<option key={w.id} value={w.id}>{w.name}</option>))}</select></div>
+            </div>
+            <div><label className="form-label">اختر المنتجات</label><div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-40 overflow-y-auto p-2 bg-zinc-800/30 rounded-lg">{products.map((p) => (<button key={p.id} type="button" onClick={() => addItem(p)} className="text-right p-2 rounded border border-zinc-700 hover:border-yellow-500/50"><p className="text-white text-sm truncate">{p.name}</p><p className="text-green-500 text-xs">${p.purchase_price}</p></button>))}</div></div>
+            {formData.items.length > 0 && (<div className="overflow-x-auto"><table className="data-table"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead><tbody>{formData.items.map((item, i) => (<tr key={i}><td className="text-white">{item.product_name}</td><td><input type="number" min="1" value={item.quantity} onChange={(e) => updateItemQuantity(i, parseInt(e.target.value) || 1)} className="form-input w-20 text-center" /></td><td className="text-zinc-300">${item.unit_price?.toFixed(2)}</td><td className="text-green-500 font-semibold">${item.total?.toFixed(2)}</td><td><button type="button" onClick={() => removeItem(i)} className="text-red-500"><X size={18} /></button></td></tr>))}</tbody></table></div>)}
+            <div className="bg-zinc-800/50 rounded-lg p-4 space-y-3">
+              <div className="flex justify-between"><span className="text-zinc-400">المجموع:</span><span className="text-white">${formData.subtotal?.toFixed(2)}</span></div>
+              <div className="flex justify-between items-center"><span className="text-zinc-400">الخصم:</span><input type="number" min="0" value={formData.discount} onChange={(e) => { const d = parseFloat(e.target.value) || 0; const t = calculateTotals(formData.items, d); setFormData({ ...formData, discount: d, ...t }); }} className="form-input w-32" /></div>
+              <div className="flex justify-between border-t border-zinc-700 pt-3"><span className="text-white font-semibold">الإجمالي:</span><span className="text-green-500 font-bold text-xl">${formData.total?.toFixed(2)}</span></div>
+            </div>
+          </div>
+          <div className="modal-footer sticky bottom-0 bg-zinc-900"><button type="button" onClick={onClose} className="btn-outline">إلغاء</button><button type="submit" disabled={loading} className="btn-gold flex items-center gap-2">{loading && <Loader2 size={18} className="animate-spin" />}إنشاء الفاتورة</button></div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default function PurchaseInvoicesPage() {
+  const [invoices, setInvoices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [viewModalOpen, setViewModalOpen] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({ open: false, invoice: null });
+
+  const fetchInvoices = async () => { try { const data = await getPurchaseInvoices({ search }); setInvoices(data); } catch (error) { toast.error(error.message); } finally { setLoading(false); } };
+
+  useEffect(() => { fetchInvoices(); }, [search]);
+
+  const handleCreate = async (formData) => { await createPurchaseInvoice(formData); toast.success('تم إنشاء الفاتورة بنجاح'); fetchInvoices(); };
+
+  const handleDelete = async () => { try { await deletePurchaseInvoice(deleteModal.invoice.id); toast.success('تم حذف الفاتورة بنجاح'); fetchInvoices(); } catch (error) { toast.error(error.message); } setDeleteModal({ open: false, invoice: null }); };
+
+  const viewInvoice = async (invoice) => { try { const full = await getPurchaseInvoice(invoice.id); setSelectedInvoice(full); setViewModalOpen(true); } catch (error) { toast.error(error.message); } };
+
+  return (
+    <div className="space-y-6 animate-fadeIn" data-testid="purchase-invoices-page">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div><h1 className="text-3xl font-bold text-white flex items-center gap-3"><ShoppingCart size={32} className="text-yellow-500" />فواتير الشراء</h1><p className="text-zinc-400 mt-1">إدارة فواتير شراء المنتجات</p></div>
+        <button onClick={() => setCreateModalOpen(true)} className="btn-gold flex items-center gap-2 w-fit" data-testid="create-purchase-invoice-btn"><Plus size={20} />إنشاء فاتورة شراء</button>
+      </div>
+      <div className="relative max-w-md"><Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} /><input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="بحث..." className="search-input pr-10" /></div>
+      <div className="stat-card overflow-hidden p-0">
+        {loading ? (<div className="flex items-center justify-center py-12"><div className="w-10 h-10 border-4 border-yellow-500/30 border-t-yellow-500 rounded-full animate-spin" /></div>) : invoices.length === 0 ? (<div className="text-center py-12"><ShoppingCart size={24} className="text-zinc-500 mx-auto mb-4" /><p className="text-zinc-400">لا توجد فواتير شراء</p></div>) : (
+          <div className="overflow-x-auto"><table className="data-table"><thead><tr><th>رقم الفاتورة</th><th>المورد</th><th>المستودع</th><th>الإجمالي</th><th>التاريخ</th><th>الإجراءات</th></tr></thead><tbody>
+            {invoices.map((inv) => (<tr key={inv.id}><td className="font-mono text-yellow-500">{inv.invoice_number}</td><td className="text-white">{inv.supplier_name}</td><td className="text-zinc-300">{inv.warehouse_name}</td><td className="text-green-500 font-semibold">${inv.total?.toFixed(2)}</td><td className="text-zinc-400">{new Date(inv.created_at).toLocaleDateString('ar-SA')}</td><td><div className="flex items-center gap-2"><button onClick={() => viewInvoice(inv)} className="p-2 text-zinc-400 hover:text-yellow-500"><Eye size={18} /></button><button onClick={() => setDeleteModal({ open: true, invoice: inv })} className="p-2 text-zinc-400 hover:text-red-500"><Trash2 size={18} /></button></div></td></tr>))}
+          </tbody></table></div>)}
+      </div>
+      <InvoiceModal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)} onSave={handleCreate} />
+      {viewModalOpen && selectedInvoice && (<div className="modal-overlay" onClick={() => setViewModalOpen(false)}><div className="modal-content max-w-2xl" onClick={(e) => e.stopPropagation()}><div className="modal-header"><h2 className="text-xl font-bold text-white">تفاصيل الفاتورة</h2><button onClick={() => setViewModalOpen(false)} className="text-zinc-400 hover:text-white"><X size={24} /></button></div><div className="modal-body"><div className="text-center mb-4"><img src={COMPANY_LOGO} alt="MOIN" className="w-16 h-16 mx-auto mb-2" /><h1 className="text-lg font-bold text-white">MOIN INTERNATIONAL TRADE</h1><p className="text-zinc-500 text-sm">فاتورة شراء</p></div><div className="grid grid-cols-2 gap-4 mb-4 text-sm"><div><p className="text-zinc-400">رقم الفاتورة:</p><p className="text-yellow-500 font-mono">{selectedInvoice.invoice_number}</p></div><div className="text-left"><p className="text-zinc-400">التاريخ:</p><p className="text-white">{new Date(selectedInvoice.created_at).toLocaleDateString('ar-SA')}</p></div><div><p className="text-zinc-400">المورد:</p><p className="text-white">{selectedInvoice.supplier_name}</p></div><div className="text-left"><p className="text-zinc-400">المستودع:</p><p className="text-white">{selectedInvoice.warehouse_name}</p></div></div><table className="w-full text-sm mb-4"><thead><tr className="border-b border-zinc-700"><th className="text-right py-2 text-zinc-400">المنتج</th><th className="text-center py-2 text-zinc-400">الكمية</th><th className="text-center py-2 text-zinc-400">السعر</th><th className="text-left py-2 text-zinc-400">الإجمالي</th></tr></thead><tbody>{selectedInvoice.items?.map((item, i) => (<tr key={i} className="border-b border-zinc-800"><td className="py-2 text-white">{item.product_name}</td><td className="py-2 text-center text-zinc-300">{item.quantity}</td><td className="py-2 text-center text-zinc-300">${item.unit_price?.toFixed(2)}</td><td className="py-2 text-left text-green-500">${item.total?.toFixed(2)}</td></tr>))}</tbody></table><div className="border-t border-zinc-700 pt-4"><div className="flex justify-between text-lg font-bold"><span className="text-white">الإجمالي:</span><span className="text-green-500">${selectedInvoice.total?.toFixed(2)}</span></div></div></div></div></div>)}
+      {deleteModal.open && (<div className="modal-overlay" onClick={() => setDeleteModal({ open: false, invoice: null })}><div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}><div className="modal-header"><h2 className="text-xl font-bold text-white">تأكيد الحذف</h2></div><div className="modal-body"><p className="text-zinc-300">هل أنت متأكد من حذف الفاتورة <span className="text-yellow-500 font-mono">{deleteModal.invoice?.invoice_number}</span>؟</p></div><div className="modal-footer"><button onClick={() => setDeleteModal({ open: false, invoice: null })} className="btn-outline">إلغاء</button><button onClick={handleDelete} className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md">حذف</button></div></div></div>)}
+    </div>
+  );
+}

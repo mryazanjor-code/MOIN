@@ -1,0 +1,144 @@
+{
+  "identity": {
+    "persona": "E1",
+    "mission": "Create a 'Night Ledger' aesthetic—precision, wealth, and clarity. A tool for serious traders and accountants.",
+    "principles": [
+      "Fusion: Fintech precision meets Industrial robustness.",
+      "Emotion: Confidence and Control. The user feels like a master of the vault.",
+      "Content: Data is the star. Green numbers must pop against the void.",
+      "Contrast: High contrast for legibility in low-light warehouse environments."
+    ]
+  },
+  "project_context": {
+    "app_name": "MOIN INTERNATIONAL TRADE ERP",
+    "type": "Accounting & Warehouse Management System",
+    "language": "Arabic (RTL)",
+    "theme": "Dark Mode Only (Gold & Green Accents)",
+    "target_audience": "Accountants, Warehouse Managers, Sales Reps"
+  },
+  "design_system": {
+    "typography": {
+      "font_family": "Cairo, sans-serif",
+      "import_url": "https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap",
+      "usage": {
+        "headings": "font-bold tracking-tight",
+        "body": "font-medium",
+        "numbers": "font-mono tracking-wider (use 'Cairo' or 'JetBrains Mono' for tabular data)"
+      },
+      "scale": {
+        "h1": "text-4xl md:text-5xl font-bold",
+        "h2": "text-3xl font-bold",
+        "h3": "text-2xl font-semibold",
+        "body": "text-base leading-relaxed",
+        "small": "text-sm text-muted-foreground"
+      }
+    },
+    "colors": {
+      "palette": {
+        "background": "#09090b",
+        "surface": "#18181b",
+        "surface_highlight": "#27272a",
+        "border": "#27272a",
+        "primary": "#EAB308",
+        "primary_hover": "#CA8A04",
+        "secondary": "#22c55e",
+        "destructive": "#ef4444",
+        "text_primary": "#fafafa",
+        "text_secondary": "#a1a1aa",
+        "gold_gradient": "linear-gradient(135deg, #FCD34D 0%, #D97706 100%)"
+      },
+      "usage_rules": {
+        "background": "bg-zinc-950",
+        "card_bg": "bg-zinc-900/50 backdrop-blur-sm border border-zinc-800",
+        "primary_action": "bg-yellow-500 hover:bg-yellow-600 text-black font-bold",
+        "success_text": "text-green-500",
+        "error_text": "text-red-500",
+        "gold_accent": "text-yellow-500"
+      }
+    },
+    "layout": {
+      "direction": "rtl",
+      "grid_system": "Bento Grid (Mode B - High Density)",
+      "spacing": {
+        "container_padding": "p-6 md:p-8",
+        "gap": "gap-4 md:gap-6",
+        "section_spacing": "py-12"
+      },
+      "sidebar": {
+        "position": "right",
+        "width": "w-64",
+        "behavior": "fixed h-full border-l border-zinc-800 bg-zinc-950/95 backdrop-blur"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": "rounded-md bg-yellow-500 text-black hover:bg-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all duration-300 font-bold",
+        "secondary": "rounded-md border border-zinc-700 bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-white",
+        "ghost": "hover:bg-zinc-800/50 text-zinc-400 hover:text-yellow-500"
+      },
+      "cards": {
+        "style": "rounded-xl border border-zinc-800 bg-zinc-900/40 backdrop-blur-md shadow-sm hover:border-yellow-500/30 transition-colors duration-300",
+        "padding": "p-6"
+      },
+      "inputs": {
+        "style": "bg-zinc-950/50 border-zinc-800 focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500/50 rounded-md h-10 text-right"
+      },
+      "tables": {
+        "header": "bg-zinc-900/80 text-zinc-400 font-medium text-xs uppercase tracking-wider border-b border-zinc-800",
+        "row": "hover:bg-zinc-900/50 transition-colors border-b border-zinc-800/50",
+        "cell": "py-3 px-4 text-sm"
+      }
+    },
+    "visual_enhancers": {
+      "glassmorphism": "backdrop-blur-xl bg-black/40 border border-white/10",
+      "glow_effects": "shadow-[0_0_20px_-5px_rgba(234,179,8,0.15)]",
+      "gradients": "bg-gradient-to-b from-zinc-900 to-zinc-950",
+      "borders": "border border-white/5"
+    },
+    "motion": {
+      "hover": "transition-all duration-200 ease-out hover:-translate-y-0.5",
+      "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500",
+      "micro_interactions": "active:scale-95 duration-100"
+    }
+  },
+  "assets": {
+    "images": {
+      "login_bg": "https://images.unsplash.com/photo-1739204618173-3e89def7140f?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "warehouse_hero": "https://images.unsplash.com/photo-1552841287-6a0e47282441?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "logo_placeholder": "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png"
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "stroke-1.5"
+    }
+  },
+  "implementation_rules": {
+    "rtl_enforcement": [
+      "Add 'dir=\"rtl\"' to the root html tag.",
+      "Use logical properties: 'ms-' (margin-start) instead of 'ml-', 'me-' (margin-end) instead of 'mr-'.",
+      "Use 'text-right' for all text content.",
+      "Sidebar must be on the RIGHT side."
+    ],
+    "dark_mode_enforcement": [
+      "Force 'dark' class on the html element.",
+      "Do not implement a light mode toggle. The brand is strictly Dark Mode."
+    ],
+    "accessibility": [
+      "Ensure Gold text (#EAB308) is only used on very dark backgrounds for contrast.",
+      "Use Green (#22c55e) strictly for positive financial values.",
+      "Use Red (#ef4444) strictly for negative values/debts."
+    ]
+  },
+  "universal_guidelines": [
+    "Do not use generic centered layouts.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Subtle grain textures and noise overlays separate good from extraordinary.",
+    "Prioritize using pre-existing components from src/components/ui.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports.",
+    "Use 'sonner' for toasts."
+  ]
+}
