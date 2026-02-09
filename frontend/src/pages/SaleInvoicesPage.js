@@ -626,10 +626,11 @@ export default function SaleInvoicesPage() {
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, invoice: null });
+  const [dateFilter, setDateFilter] = useState({ from: '', to: '' });
 
   const fetchInvoices = async () => {
     try {
-      const data = await getSaleInvoices({ search });
+      const data = await getSaleInvoices({ search, from_date: dateFilter.from, to_date: dateFilter.to });
       setInvoices(data);
     } catch (error) {
       toast.error(error.message);
@@ -640,7 +641,7 @@ export default function SaleInvoicesPage() {
 
   useEffect(() => {
     fetchInvoices();
-  }, [search]);
+  }, [search, dateFilter]);
 
   const handleCreate = async (formData) => {
     await createSaleInvoice(formData);
