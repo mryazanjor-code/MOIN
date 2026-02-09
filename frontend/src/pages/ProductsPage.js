@@ -334,6 +334,7 @@ export default function ProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, product: null });
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [labelPrintOpen, setLabelPrintOpen] = useState(false);
 
   const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
 
