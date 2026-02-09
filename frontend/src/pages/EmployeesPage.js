@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Plus, Search, Edit2, Trash2, Phone, Mail, X, Loader2, Building2, DollarSign, Calendar
+  Plus, Search, Edit2, Trash2, Phone, Mail, X, Loader2, Building2, DollarSign, Calendar, Printer
 } from 'lucide-react';
 import { getEmployees, createEmployee, updateEmployee, deleteEmployee } from '../services/api';
 import { toast } from 'sonner';
