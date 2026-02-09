@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Plus, Search, Eye, Trash2, X, Loader2, ShoppingCart, Package
+  Plus, Search, Eye, Trash2, X, Loader2, ShoppingCart, Package, Printer, Calendar
 } from 'lucide-react';
 import { 
   getPurchaseInvoices, getPurchaseInvoice, createPurchaseInvoice, deletePurchaseInvoice,
@@ -18,7 +18,8 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
   
   const [formData, setFormData] = useState({
     supplier_id: '', supplier_name: '', warehouse_id: '', warehouse_name: '',
-    items: [], subtotal: 0, discount: 0, total: 0, payment_status: 'غير مدفوع', notes: ''
+    items: [], subtotal: 0, discount: 0, total: 0, payment_status: 'غير مدفوع', notes: '',
+    invoice_date: new Date().toISOString().split('T')[0]
   });
 
   useEffect(() => {
