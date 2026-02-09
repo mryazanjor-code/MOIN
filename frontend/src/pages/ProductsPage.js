@@ -448,26 +448,34 @@ export default function ProductsPage() {
           <h1 className="text-3xl font-bold text-white">المنتجات</h1>
           <p className="text-zinc-400 mt-1">إدارة المنتجات والأصناف</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             onClick={() => setScannerOpen(true)}
-            className="btn-outline flex items-center gap-2 w-fit"
+            className="btn-outline flex items-center gap-2"
             data-testid="scan-barcode-btn"
           >
             <ScanLine size={18} />
             مسح باركود
           </button>
           <button
+            onClick={() => setLabelPrintOpen(true)}
+            className="btn-outline flex items-center gap-2"
+            data-testid="print-labels-btn"
+          >
+            <Tag size={18} />
+            طباعة ملصقات
+          </button>
+          <button
             onClick={openCreateModal}
-            className="btn-gold flex items-center gap-2 w-fit"
+            className="btn-gold flex items-center gap-2"
             data-testid="add-product-btn"
           >
             <Plus size={20} />
-            إضافة منتج جديد
+            إضافة منتج
           </button>
           <button
             onClick={handlePrint}
-            className="btn-outline flex items-center gap-2 w-fit"
+            className="btn-outline flex items-center gap-2"
             data-testid="print-products-btn"
           >
             <Printer size={18} />
