@@ -244,7 +244,90 @@ export default function PurchaseInvoicesPage() {
           </tbody></table></div>)}
       </div>
       <InvoiceModal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)} onSave={handleCreate} />
-      {viewModalOpen && selectedInvoice && (<div className="modal-overlay" onClick={() => setViewModalOpen(false)}><div className="modal-content max-w-2xl" onClick={(e) => e.stopPropagation()}><div className="modal-header"><h2 className="text-xl font-bold text-white">تفاصيل الفاتورة</h2><button onClick={() => setViewModalOpen(false)} className="text-zinc-400 hover:text-white"><X size={24} /></button></div><div className="modal-body"><div className="text-center mb-4"><img src={COMPANY_LOGO} alt="MOIN" className="w-16 h-16 mx-auto mb-2" /><h1 className="text-lg font-bold text-white">MOIN INTERNATIONAL TRADE</h1><p className="text-zinc-500 text-sm">فاتورة شراء</p></div><div className="grid grid-cols-2 gap-4 mb-4 text-sm"><div><p className="text-zinc-400">رقم الفاتورة:</p><p className="text-yellow-500 font-mono">{selectedInvoice.invoice_number}</p></div><div className="text-left"><p className="text-zinc-400">التاريخ:</p><p className="text-white">{new Date(selectedInvoice.created_at).toLocaleDateString('ar-SA')}</p></div><div><p className="text-zinc-400">المورد:</p><p className="text-white">{selectedInvoice.supplier_name}</p></div><div className="text-left"><p className="text-zinc-400">المستودع:</p><p className="text-white">{selectedInvoice.warehouse_name}</p></div></div><table className="w-full text-sm mb-4"><thead><tr className="border-b border-zinc-700"><th className="text-right py-2 text-zinc-400">المنتج</th><th className="text-center py-2 text-zinc-400">الكمية</th><th className="text-center py-2 text-zinc-400">السعر</th><th className="text-left py-2 text-zinc-400">الإجمالي</th></tr></thead><tbody>{selectedInvoice.items?.map((item, i) => (<tr key={i} className="border-b border-zinc-800"><td className="py-2 text-white">{item.product_name}</td><td className="py-2 text-center text-zinc-300">{item.quantity}</td><td className="py-2 text-center text-zinc-300">${item.unit_price?.toFixed(2)}</td><td className="py-2 text-left text-green-500">${item.total?.toFixed(2)}</td></tr>))}</tbody></table><div className="border-t border-zinc-700 pt-4"><div className="flex justify-between text-lg font-bold"><span className="text-white">الإجمالي:</span><span className="text-green-500">${selectedInvoice.total?.toFixed(2)}</span></div></div></div></div></div>)}
+      {viewModalOpen && selectedInvoice && (
+        <div className="modal-overlay" onClick={() => setViewModalOpen(false)}>
+          <div className="modal-content max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="text-xl font-bold text-white">تفاصيل الفاتورة</h2>
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => {
+                    const printContent = `
+                      <html dir="rtl">
+                      <head>
+                        <title>فاتورة شراء - ${selectedInvoice.invoice_number}</title>
+                        <style>
+                          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
+                          .header { text-align: center; margin-bottom: 30px; }
+                          .logo { width: 80px; }
+                          h1 { margin: 10px 0; }
+                          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+                          .info-item label { color: #666; font-size: 12px; }
+                          .info-item p { margin: 5px 0; font-weight: bold; }
+                          table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+                          th { background: #f5f5f5; }
+                          .total-section { border-top: 2px solid #333; padding-top: 15px; margin-top: 20px; }
+                          .total-row { display: flex; justify-content: space-between; padding: 5px 0; }
+                          .grand-total { font-size: 20px; font-weight: bold; color: green; }
+                        </style>
+                      </head>
+                      <body>
+                        <div class="header">
+                          <img src="${COMPANY_LOGO}" class="logo" />
+                          <h1>MOIN INTERNATIONAL TRADE</h1>
+                          <p>فاتورة شراء</p>
+                        </div>
+                        <div class="info-grid">
+                          <div class="info-item"><label>رقم الفاتورة:</label><p>${selectedInvoice.invoice_number}</p></div>
+                          <div class="info-item"><label>التاريخ:</label><p>${new Date(selectedInvoice.created_at).toLocaleDateString('ar-SA')}</p></div>
+                          <div class="info-item"><label>المورد:</label><p>${selectedInvoice.supplier_name}</p></div>
+                          <div class="info-item"><label>المستودع:</label><p>${selectedInvoice.warehouse_name}</p></div>
+                        </div>
+                        <table>
+                          <thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+                          <tbody>
+                            ${selectedInvoice.items?.map(item => `<tr><td>${item.product_name}</td><td>${item.quantity}</td><td>$${item.unit_price?.toFixed(2)}</td><td>$${item.total?.toFixed(2)}</td></tr>`).join('')}
+                          </tbody>
+                        </table>
+                        <div class="total-section">
+                          <div class="total-row"><span>المجموع:</span><span>$${selectedInvoice.subtotal?.toFixed(2)}</span></div>
+                          ${selectedInvoice.discount > 0 ? `<div class="total-row"><span>الخصم:</span><span>-$${selectedInvoice.discount?.toFixed(2)}</span></div>` : ''}
+                          <div class="total-row grand-total"><span>الإجمالي:</span><span>$${selectedInvoice.total?.toFixed(2)}</span></div>
+                        </div>
+                      </body>
+                      </html>
+                    `;
+                    const printWindow = window.open('', '_blank');
+                    printWindow.document.write(printContent);
+                    printWindow.document.close();
+                    printWindow.print();
+                  }} 
+                  className="btn-outline flex items-center gap-2"
+                >
+                  <Printer size={18} />
+                  طباعة
+                </button>
+                <button onClick={() => setViewModalOpen(false)} className="text-zinc-400 hover:text-white"><X size={24} /></button>
+              </div>
+            </div>
+            <div className="modal-body">
+              <div className="text-center mb-4"><img src={COMPANY_LOGO} alt="MOIN" className="w-16 h-16 mx-auto mb-2" /><h1 className="text-lg font-bold text-white">MOIN INTERNATIONAL TRADE</h1><p className="text-zinc-500 text-sm">فاتورة شراء</p></div>
+              <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+                <div><p className="text-zinc-400">رقم الفاتورة:</p><p className="text-yellow-500 font-mono">{selectedInvoice.invoice_number}</p></div>
+                <div className="text-left"><p className="text-zinc-400">التاريخ:</p><p className="text-white">{new Date(selectedInvoice.created_at).toLocaleDateString('ar-SA')}</p></div>
+                <div><p className="text-zinc-400">المورد:</p><p className="text-white">{selectedInvoice.supplier_name}</p></div>
+                <div className="text-left"><p className="text-zinc-400">المستودع:</p><p className="text-white">{selectedInvoice.warehouse_name}</p></div>
+              </div>
+              <table className="w-full text-sm mb-4">
+                <thead><tr className="border-b border-zinc-700"><th className="text-right py-2 text-zinc-400">المنتج</th><th className="text-center py-2 text-zinc-400">الكمية</th><th className="text-center py-2 text-zinc-400">السعر</th><th className="text-left py-2 text-zinc-400">الإجمالي</th></tr></thead>
+                <tbody>{selectedInvoice.items?.map((item, i) => (<tr key={i} className="border-b border-zinc-800"><td className="py-2 text-white">{item.product_name}</td><td className="py-2 text-center text-zinc-300">{item.quantity}</td><td className="py-2 text-center text-zinc-300">${item.unit_price?.toFixed(2)}</td><td className="py-2 text-left text-green-500">${item.total?.toFixed(2)}</td></tr>))}</tbody>
+              </table>
+              <div className="border-t border-zinc-700 pt-4"><div className="flex justify-between text-lg font-bold"><span className="text-white">الإجمالي:</span><span className="text-green-500">${selectedInvoice.total?.toFixed(2)}</span></div></div>
+            </div>
+          </div>
+        </div>
+      )}
       {deleteModal.open && (<div className="modal-overlay" onClick={() => setDeleteModal({ open: false, invoice: null })}><div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}><div className="modal-header"><h2 className="text-xl font-bold text-white">تأكيد الحذف</h2></div><div className="modal-body"><p className="text-zinc-300">هل أنت متأكد من حذف الفاتورة <span className="text-yellow-500 font-mono">{deleteModal.invoice?.invoice_number}</span>؟</p></div><div className="modal-footer"><button onClick={() => setDeleteModal({ open: false, invoice: null })} className="btn-outline">إلغاء</button><button onClick={handleDelete} className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md">حذف</button></div></div></div>)}
     </div>
   );
