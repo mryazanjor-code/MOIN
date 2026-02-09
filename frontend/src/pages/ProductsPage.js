@@ -616,6 +616,12 @@ export default function ProductsPage() {
         onConfirm={handleDelete}
         itemName={deleteModal.product?.name}
       />
+
+      <BarcodeScanner
+        isOpen={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={handleBarcodeScan}
+      />
     </div>
   );
 }
