@@ -123,6 +123,16 @@ const SupplierModal = ({ isOpen, onClose, supplier, onSave }) => {
             </div>
             
             <div>
+              <label className="form-label">تاريخ الإدخال</label>
+              <input
+                type="date"
+                value={formData.entry_date}
+                onChange={(e) => setFormData({ ...formData, entry_date: e.target.value })}
+                className="form-input"
+              />
+            </div>
+            
+            <div>
               <label className="form-label">ملاحظات</label>
               <textarea
                 value={formData.notes}
