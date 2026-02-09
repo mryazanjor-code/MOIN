@@ -114,7 +114,10 @@ export default function SalesRepsPage() {
     <div className="space-y-6 animate-fadeIn" data-testid="sales-reps-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div><h1 className="text-3xl font-bold text-white">المندوبين</h1><p className="text-zinc-400 mt-1">إدارة مندوبي المبيعات</p></div>
-        <button onClick={() => { setSelectedRep(null); setModalOpen(true); }} className="btn-gold flex items-center gap-2 w-fit" data-testid="add-sales-rep-btn"><Plus size={20} />إضافة مندوب جديد</button>
+        <div className="flex gap-2">
+          <button onClick={() => { setSelectedRep(null); setModalOpen(true); }} className="btn-gold flex items-center gap-2 w-fit" data-testid="add-sales-rep-btn"><Plus size={20} />إضافة مندوب جديد</button>
+          <button onClick={handlePrint} className="btn-outline flex items-center gap-2 w-fit" data-testid="print-sales-reps-btn"><Printer size={18} />طباعة</button>
+        </div>
       </div>
       <div className="relative max-w-md"><Search className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500" size={20} /><input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="البحث..." className="search-input pr-10" /></div>
       <div className="stat-card overflow-hidden p-0">
