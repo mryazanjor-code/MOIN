@@ -670,6 +670,76 @@ export default function SaleInvoicesPage() {
     }
   };
 
+  const handlePrintList = () => {
+    const totalSales = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+    const printContent = `
+      <html dir="rtl">
+      <head>
+        <title>تقرير فواتير البيع - MOIN</title>
+        <style>
+          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
+          h1, h2 { text-align: center; color: #333; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .logo { width: 80px; margin-bottom: 10px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
+          th { background: #f5f5f5; font-weight: bold; }
+          .green { color: green; }
+          .red { color: red; }
+          .total { margin-top: 20px; font-weight: bold; font-size: 18px; }
+          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
+          .filter-info { margin-bottom: 20px; padding: 10px; background: #f9f9f9; border-radius: 5px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <img src="${COMPANY_LOGO}" class="logo" />
+          <h1>MOIN INTERNATIONAL TRADE</h1>
+          <h2>تقرير فواتير البيع</h2>
+        </div>
+        ${dateFilter.from || dateFilter.to ? `<div class="filter-info">الفترة: ${dateFilter.from || 'البداية'} - ${dateFilter.to || 'النهاية'}</div>` : ''}
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>رقم الفاتورة</th>
+              <th>العميل</th>
+              <th>المندوب</th>
+              <th>المستودع</th>
+              <th>الإجمالي</th>
+              <th>حالة الدفع</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${invoices.map((inv, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${inv.invoice_number}</td>
+                <td>${inv.customer_name}</td>
+                <td>${inv.sales_rep_name}</td>
+                <td>${inv.warehouse_name}</td>
+                <td class="green">$${inv.total?.toFixed(2)}</td>
+                <td class="${inv.payment_status === 'مدفوع' ? 'green' : 'red'}">${inv.payment_status}</td>
+                <td>${new Date(inv.created_at).toLocaleDateString('ar-SA')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="total">
+          إجمالي الفواتير: ${invoices.length} | 
+          إجمالي المبيعات: $${totalSales.toFixed(2)}
+        </div>
+        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')} - ${new Date().toLocaleTimeString('ar-SA')}</div>
+      </body>
+      </html>
+    `;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
   return (
     <div className="space-y-6 animate-fadeIn" data-testid="sale-invoices-page">
       {/* Header */}
