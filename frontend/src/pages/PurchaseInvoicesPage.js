@@ -19,7 +19,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
   
   const [formData, setFormData] = useState({
     supplier_id: '', supplier_name: '', warehouse_id: '', warehouse_name: '',
-    items: [], subtotal: 0, discount: 0, total: 0, payment_status: 'غير مدفوع', notes: '',
+    items: [], subtotal: 0, discount_percent: 0, discount_amount: 0, total: 0, payment_status: 'غير مدفوع', notes: '',
     invoice_date: new Date().toISOString().split('T')[0]
   });
 
@@ -36,7 +36,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
       fetchData();
       setFormData({
         supplier_id: '', supplier_name: '', warehouse_id: '', warehouse_name: '',
-        items: [], subtotal: 0, discount: 0, total: 0, payment_status: 'غير مدفوع', notes: '',
+        items: [], subtotal: 0, discount_percent: 0, discount_amount: 0, total: 0, payment_status: 'غير مدفوع', notes: '',
         invoice_date: new Date().toISOString().split('T')[0]
       });
       setProductSearch('');
@@ -48,9 +48,10 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
     (p.barcode && p.barcode.includes(productSearch))
   );
 
-  const calculateTotals = (items, discount) => {
+  const calculateTotals = (items, discountPercent) => {
     const subtotal = items.reduce((sum, item) => sum + item.total, 0);
-    return { subtotal, total: subtotal - discount };
+    const discountAmount = (subtotal * discountPercent) / 100;
+    return { subtotal, discount_amount: discountAmount, total: subtotal - discountAmount };
   };
 
   const addItem = (product) => {
@@ -59,12 +60,12 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
       const newItems = [...formData.items];
       newItems[existingIndex].quantity += 1;
       newItems[existingIndex].total = newItems[existingIndex].quantity * newItems[existingIndex].unit_price;
-      const totals = calculateTotals(newItems, formData.discount);
+      const totals = calculateTotals(newItems, formData.discount_percent);
       setFormData({ ...formData, items: newItems, ...totals });
     } else {
       const newItem = { product_id: product.id, product_name: product.name, quantity: 1, unit_price: product.purchase_price, total: product.purchase_price };
       const newItems = [...formData.items, newItem];
-      const totals = calculateTotals(newItems, formData.discount);
+      const totals = calculateTotals(newItems, formData.discount_percent);
       setFormData({ ...formData, items: newItems, ...totals });
     }
   };
@@ -73,13 +74,13 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
     const newItems = [...formData.items];
     newItems[index].quantity = quantity;
     newItems[index].total = quantity * newItems[index].unit_price;
-    const totals = calculateTotals(newItems, formData.discount);
+    const totals = calculateTotals(newItems, formData.discount_percent);
     setFormData({ ...formData, items: newItems, ...totals });
   };
 
   const removeItem = (index) => {
     const newItems = formData.items.filter((_, i) => i !== index);
-    const totals = calculateTotals(newItems, formData.discount);
+    const totals = calculateTotals(newItems, formData.discount_percent);
     setFormData({ ...formData, items: newItems, ...totals });
   };
 
