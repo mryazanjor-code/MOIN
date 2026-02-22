@@ -52,11 +52,6 @@ export default function SalesRepsPage() {
   const [selectedRep, setSelectedRep] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, rep: null });
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('ar-SA');
-  };
-
   const handlePrint = () => {
     const totalSales = salesReps.reduce((sum, r) => sum + (r.total_sales || 0), 0);
     const totalReturns = salesReps.reduce((sum, r) => sum + (r.total_returns || 0), 0);
