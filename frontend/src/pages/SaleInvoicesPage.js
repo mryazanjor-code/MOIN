@@ -780,72 +780,71 @@ export default function SaleInvoicesPage() {
 
   const handlePrintList = () => {
     const totalSales = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
-    const printContent = `
-      <html dir="rtl">
-      <head>
-        <title>تقرير فواتير البيع - MOIN</title>
-        <style>
-          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
-          h1, h2 { text-align: center; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .logo { width: 80px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
-          th { background: #f5f5f5; font-weight: bold; }
-          .green { color: green; }
-          .red { color: red; }
-          .total { margin-top: 20px; font-weight: bold; font-size: 18px; }
-          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
-          .filter-info { margin-bottom: 20px; padding: 10px; background: #f9f9f9; border-radius: 5px; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <img src="${COMPANY_LOGO}" class="logo" />
-          <h1>MOIN INTERNATIONAL TRADE</h1>
-          <h2>تقرير فواتير البيع</h2>
+    const paidCount = invoices.filter(inv => inv.payment_status === 'مدفوع').length;
+    const unpaidCount = invoices.filter(inv => inv.payment_status === 'غير مدفوع').length;
+    
+    const content = `
+      ${generatePrintHeader('تقرير فواتير البيع')}
+      
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-label">عدد الفواتير</div>
+          <div class="card-value">${invoices.length}</div>
         </div>
-        ${dateFilter.from || dateFilter.to ? `<div class="filter-info">الفترة: ${dateFilter.from || 'البداية'} - ${dateFilter.to || 'النهاية'}</div>` : ''}
-        <table>
-          <thead>
+        <div class="summary-card positive">
+          <div class="card-label">إجمالي المبيعات</div>
+          <div class="card-value">$${totalSales.toFixed(2)}</div>
+        </div>
+        <div class="summary-card positive">
+          <div class="card-label">مدفوع</div>
+          <div class="card-value">${paidCount}</div>
+        </div>
+        <div class="summary-card negative">
+          <div class="card-label">غير مدفوع</div>
+          <div class="card-value">${unpaidCount}</div>
+        </div>
+      </div>
+      
+      ${dateFilter.from || dateFilter.to ? `
+        <div class="notes-section" style="margin-bottom: 15px;">
+          <div class="notes-title">فترة التقرير</div>
+          <div class="notes-content">من ${dateFilter.from || 'البداية'} إلى ${dateFilter.to || 'الآن'}</div>
+        </div>
+      ` : ''}
+      
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th class="number">#</th>
+            <th>رقم الفاتورة</th>
+            <th>العميل</th>
+            <th>المندوب</th>
+            <th>المستودع</th>
+            <th class="total">الإجمالي</th>
+            <th>حالة الدفع</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${invoices.map((inv, i) => `
             <tr>
-              <th>#</th>
-              <th>رقم الفاتورة</th>
-              <th>العميل</th>
-              <th>المندوب</th>
-              <th>المستودع</th>
-              <th>الإجمالي</th>
-              <th>حالة الدفع</th>
-              <th>التاريخ</th>
+              <td class="number">${i + 1}</td>
+              <td style="color: #ca8a04; font-weight: 600;">${inv.invoice_number}</td>
+              <td>${inv.customer_name}</td>
+              <td>${inv.sales_rep_name}</td>
+              <td>${inv.warehouse_name}</td>
+              <td class="total">$${inv.total?.toFixed(2)}</td>
+              <td><span class="status-badge ${getStatusBadgeClass(inv.payment_status)}">${inv.payment_status}</span></td>
+              <td>${formatDate(inv.created_at)}</td>
             </tr>
-          </thead>
-          <tbody>
-            ${invoices.map((inv, i) => `
-              <tr>
-                <td>${i + 1}</td>
-                <td>${inv.invoice_number}</td>
-                <td>${inv.customer_name}</td>
-                <td>${inv.sales_rep_name}</td>
-                <td>${inv.warehouse_name}</td>
-                <td class="green">$${inv.total?.toFixed(2)}</td>
-                <td class="${inv.payment_status === 'مدفوع' ? 'green' : 'red'}">${inv.payment_status}</td>
-                <td>${new Date(inv.created_at).toLocaleDateString('ar-SA')}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-        <div class="total">
-          إجمالي الفواتير: ${invoices.length} | 
-          إجمالي المبيعات: $${totalSales.toFixed(2)}
-        </div>
-        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')} - ${new Date().toLocaleTimeString('ar-SA')}</div>
-      </body>
-      </html>
+          `).join('')}
+        </tbody>
+      </table>
+      
+      ${generatePrintFooter()}
     `;
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+    
+    printDocument(content);
   };
 
   return (
