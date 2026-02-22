@@ -15,6 +15,12 @@ import {
 } from 'lucide-react';
 import { getSuppliers, createSupplier, updateSupplier, deleteSupplier } from '../services/api';
 import { toast } from 'sonner';
+import { 
+  generatePrintHeader, 
+  generatePrintFooter, 
+  formatDate,
+  printDocument
+} from '../utils/printStyles';
 
 const SupplierModal = ({ isOpen, onClose, supplier, onSave }) => {
   const [formData, setFormData] = useState({
