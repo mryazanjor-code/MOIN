@@ -245,7 +245,7 @@ export default function PurchaseInvoicesPage() {
       </div>
       <InvoiceModal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)} onSave={handleCreate} />
       {viewModalOpen && selectedInvoice && (
-        <div className="modal-overlay" onClick={() => setViewModalOpen(false)}>
+        <div className="modal-overlay">
           <div className="modal-content max-w-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2 className="text-xl font-bold text-white">تفاصيل الفاتورة</h2>
