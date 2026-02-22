@@ -150,13 +150,13 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
     const newItems = [...formData.items];
     newItems[index].quantity = quantity;
     newItems[index].total = quantity * newItems[index].unit_price;
-    const totals = calculateTotals(newItems, formData.discount);
+    const totals = calculateTotals(newItems, formData.discount_percent);
     setFormData({ ...formData, items: newItems, ...totals });
   };
 
   const removeItem = (index) => {
     const newItems = formData.items.filter((_, i) => i !== index);
-    const totals = calculateTotals(newItems, formData.discount);
+    const totals = calculateTotals(newItems, formData.discount_percent);
     setFormData({ ...formData, items: newItems, ...totals });
   };
 
