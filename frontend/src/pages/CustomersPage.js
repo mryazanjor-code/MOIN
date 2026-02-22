@@ -206,11 +206,6 @@ export default function CustomersPage() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, customer: null });
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('ar-SA');
-  };
-
   const handlePrint = () => {
     const totalBalance = customers.reduce((sum, c) => sum + (c.balance || 0), 0);
     const content = `
