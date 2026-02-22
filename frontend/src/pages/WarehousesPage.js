@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { getWarehouses, createWarehouse, updateWarehouse, deleteWarehouse, getStock, transferStock, getProducts, getInventoryReport } from '../services/api';
 import { toast } from 'sonner';
-import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
+import { generatePrintHeader, generatePrintFooter, generateSignatures, formatDate, printDocument } from '../utils/printStyles';
 
 const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png";
 
