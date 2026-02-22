@@ -551,7 +551,10 @@ export default function ReportsPage() {
           <div className="stat-card">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white">قائمة الأرباح والخسائر</h3>
-              <button onClick={exportProfitLossReport} className="btn-outline flex items-center gap-2"><FileSpreadsheet size={16} />تصدير Excel</button>
+              <div className="flex gap-2">
+                <button onClick={printProfitLossReport} className="btn-outline flex items-center gap-2"><Printer size={16} />طباعة</button>
+                <button onClick={exportProfitLossReport} className="btn-outline flex items-center gap-2"><FileSpreadsheet size={16} />تصدير Excel</button>
+              </div>
             </div>
             <div className="space-y-3">
               <div className="flex justify-between py-2 border-b border-zinc-800"><span className="text-zinc-400">إجمالي المبيعات</span><span className="text-green-500">${profitLossReport.revenue?.sales?.toFixed(2)}</span></div>
