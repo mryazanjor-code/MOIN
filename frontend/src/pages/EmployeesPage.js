@@ -75,11 +75,6 @@ export default function EmployeesPage() {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [deleteModal, setDeleteModal] = useState({ open: false, employee: null });
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('ar-SA');
-  };
-
   const handlePrint = () => {
     const totalSalaries = employees.reduce((sum, e) => sum + (e.salary || 0), 0);
     const content = `
