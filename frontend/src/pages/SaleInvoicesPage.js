@@ -117,7 +117,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
       const newItems = [...formData.items];
       newItems[existingIndex].quantity = newQty;
       newItems[existingIndex].total = newQty * newItems[existingIndex].unit_price;
-      const totals = calculateTotals(newItems, formData.discount);
+      const totals = calculateTotals(newItems, formData.discount_percent);
       setFormData({ ...formData, items: newItems, ...totals });
     } else {
       if (quantity > availableQty) {
@@ -132,7 +132,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
         total: quantity * product.sale_price
       };
       const newItems = [...formData.items, newItem];
-      const totals = calculateTotals(newItems, formData.discount);
+      const totals = calculateTotals(newItems, formData.discount_percent);
       setFormData({ ...formData, items: newItems, ...totals });
     }
   };
