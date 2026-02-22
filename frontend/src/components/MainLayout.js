@@ -164,31 +164,31 @@ export default function MainLayout() {
         <nav className="p-2 overflow-y-auto h-[calc(100vh-280px)]">
           <NavSection title="الرئيسية">
             <NavItem to="/dashboard" icon={LayoutDashboard} label="لوحة التحكم" />
-            <NavItem to="/analytics" icon={BarChart3} label="التحليلات المتقدمة" />
+            {canAccess('reports') && <NavItem to="/analytics" icon={BarChart3} label="التحليلات المتقدمة" />}
           </NavSection>
 
           <NavSection title="الأطراف">
-            <NavItem to="/customers" icon={Users} label="العملاء" />
-            <NavItem to="/suppliers" icon={Truck} label="الموردين" />
-            <NavItem to="/employees" icon={Building2} label="الموظفين" />
-            <NavItem to="/sales-reps" icon={UserCheck} label="المندوبين" />
+            {canAccess('customers') && <NavItem to="/customers" icon={Users} label="العملاء" />}
+            {canAccess('suppliers') && <NavItem to="/suppliers" icon={Truck} label="الموردين" />}
+            {canAccess('employees') && <NavItem to="/employees" icon={Building2} label="الموظفين" />}
+            {canAccess('sales_reps') && <NavItem to="/sales-reps" icon={UserCheck} label="المندوبين" />}
           </NavSection>
 
           <NavSection title="المخزون">
-            <NavItem to="/products" icon={Package} label="المنتجات" />
-            <NavItem to="/warehouses" icon={Warehouse} label="المستودعات" />
+            {canAccess('products') && <NavItem to="/products" icon={Package} label="المنتجات" />}
+            {canAccess('warehouses') && <NavItem to="/warehouses" icon={Warehouse} label="المستودعات" />}
           </NavSection>
 
           <NavSection title="الفواتير">
-            <NavItem to="/sale-invoices" icon={FileText} label="فواتير البيع" />
-            <NavItem to="/purchase-invoices" icon={ShoppingCart} label="فواتير الشراء" />
-            <NavItem to="/expenses" icon={Receipt} label="المصاريف" />
-            <NavItem to="/vouchers" icon={CreditCard} label="قيود القبض والصرف" />
-            <NavItem to="/returns" icon={RefreshCw} label="المرتجعات" />
+            {canAccess('sale_invoices') && <NavItem to="/sale-invoices" icon={FileText} label="فواتير البيع" />}
+            {canAccess('purchase_invoices') && <NavItem to="/purchase-invoices" icon={ShoppingCart} label="فواتير الشراء" />}
+            {canAccess('expenses') && <NavItem to="/expenses" icon={Receipt} label="المصاريف" />}
+            {canAccess('vouchers') && <NavItem to="/vouchers" icon={CreditCard} label="قيود القبض والصرف" />}
+            {canAccess('returns') && <NavItem to="/returns" icon={RefreshCw} label="المرتجعات" />}
           </NavSection>
 
           <NavSection title="التقارير">
-            <NavItem to="/reports" icon={BarChart3} label="التقارير" />
+            {canAccess('reports') && <NavItem to="/reports" icon={BarChart3} label="التقارير" />}
           </NavSection>
 
           {isAdmin() && (
