@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit2, Trash2, Phone, X, Loader2, UserCheck, Percent, Calendar, Printer } from 'lucide-react';
 import { getSalesReps, createSalesRep, updateSalesRep, deleteSalesRep } from '../services/api';
 import { toast } from 'sonner';
+import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
 
 const SalesRepModal = ({ isOpen, onClose, salesRep, onSave }) => {
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', commission_rate: 0, notes: '', entry_date: new Date().toISOString().split('T')[0] });

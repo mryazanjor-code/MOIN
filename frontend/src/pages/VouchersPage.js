@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, X, Loader2, CreditCard, ArrowDownCircle, ArrowUpCircle, Printer } from 'lucide-react';
 import { getVouchers, createVoucher, deleteVoucher } from '../services/api';
 import { toast } from 'sonner';
+import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
 
 const VoucherModal = ({ isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({ type: 'قبض', amount: 0, description: '', related_entity: '', related_entity_id: '', date: new Date().toISOString().split('T')[0], notes: '' });

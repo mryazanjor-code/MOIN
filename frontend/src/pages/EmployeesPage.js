@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { getEmployees, createEmployee, updateEmployee, deleteEmployee } from '../services/api';
 import { toast } from 'sonner';
+import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
 
 const EmployeeModal = ({ isOpen, onClose, employee, onSave }) => {
   const [formData, setFormData] = useState({

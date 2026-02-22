@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Trash2, X, Loader2, Receipt, FolderTree, DollarSign, Printer } from 'lucide-react';
 import { getExpenses, createExpense, deleteExpense, getExpenseCategories, createExpenseCategory, deleteExpenseCategory } from '../services/api';
 import { toast } from 'sonner';
+import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
 
 const CategoryModal = ({ isOpen, onClose, categories, onSave }) => {
   const [name, setName] = useState('');

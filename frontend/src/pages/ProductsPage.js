@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { getProducts, createProduct, updateProduct, deleteProduct, getWarehouses } from '../services/api';
 import { toast } from 'sonner';
+import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
 import BarcodeScanner from '../components/BarcodeScanner';
 import BarcodePrintModal from '../components/BarcodePrintModal';
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, X, Loader2, RefreshCw, Package, Printer, Calendar } from 'lucide-react';
 import { getReturns, createReturn, getSalesReps, getProducts } from '../services/api';
 import { toast } from 'sonner';
+import { generatePrintHeader, generatePrintFooter, formatDate, printDocument } from '../utils/printStyles';
 
 const ReturnModal = ({ isOpen, onClose, onSave }) => {
   const [salesReps, setSalesReps] = useState([]);
