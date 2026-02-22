@@ -90,13 +90,20 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         user_id = payload.get("sub")
         if user_id is None:
             raise HTTPException(status_code=401, detail="بيانات الاعتماد غير صالحة")
+        # Try to find user by id first, then by _id
         user = await db.users.find_one({"id": user_id})
+        if user is None:
+            # Try with ObjectId if user_id looks like a MongoDB ObjectId
+            try:
+                user = await db.users.find_one({"_id": ObjectId(user_id)})
+            except:
+                pass
         if user is None:
             raise HTTPException(status_code=401, detail="المستخدم غير موجود")
         return serialize_doc(user)
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="انتهت صلاحية الجلسة")
-    except jwt.JWTError:
+    except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="بيانات الاعتماد غير صالحة")
 
 async def require_admin(current_user: dict = Depends(get_current_user)):
