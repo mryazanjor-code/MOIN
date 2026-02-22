@@ -81,43 +81,20 @@ export default function EmployeesPage() {
   };
 
   const handlePrint = () => {
-    const printContent = `
-      <html dir="rtl">
-      <head>
-        <title>قائمة الموظفين - MOIN</title>
-        <style>
-          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
-          h1 { text-align: center; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .logo { width: 80px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
-          th { background: #f5f5f5; font-weight: bold; }
-          .total { margin-top: 20px; font-weight: bold; }
-          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
-          <h1>MOIN INTERNATIONAL TRADE</h1>
-          <h2>قائمة الموظفين</h2>
-        </div>
-        <table>
-          <thead><tr><th>#</th><th>الاسم</th><th>المنصب</th><th>الهاتف</th><th>الراتب</th><th>تاريخ التعيين</th></tr></thead>
-          <tbody>
-            ${employees.map((e, i) => `<tr><td>${i + 1}</td><td>${e.name}</td><td>${e.position || '-'}</td><td>${e.phone || '-'}</td><td>$${e.salary?.toFixed(2) || '0.00'}</td><td>${e.hire_date || '-'}</td></tr>`).join('')}
-          </tbody>
-        </table>
-        <div class="total">إجمالي الموظفين: ${employees.length}</div>
-        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
-      </body>
-      </html>
+    const totalSalaries = employees.reduce((sum, e) => sum + (e.salary || 0), 0);
+    const content = `
+      ${generatePrintHeader('قائمة الموظفين')}
+      <div class="summary-cards">
+        <div class="summary-card"><div class="card-label">عدد الموظفين</div><div class="card-value">${employees.length}</div></div>
+        <div class="summary-card negative"><div class="card-label">إجمالي الرواتب</div><div class="card-value">$${totalSalaries.toFixed(2)}</div></div>
+      </div>
+      <table class="items-table">
+        <thead><tr><th class="number">#</th><th>الاسم</th><th>المنصب</th><th>الهاتف</th><th class="price">الراتب</th><th>تاريخ التعيين</th></tr></thead>
+        <tbody>${employees.map((e, i) => `<tr><td class="number">${i + 1}</td><td>${e.name}</td><td>${e.position || '-'}</td><td>${e.phone || '-'}</td><td class="price" style="color:#16a34a">$${e.salary?.toFixed(2) || '0.00'}</td><td>${formatDate(e.hire_date) || '-'}</td></tr>`).join('')}</tbody>
+      </table>
+      ${generatePrintFooter()}
     `;
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+    printDocument(content);
   };
 
   const fetchEmployees = async () => { try { const data = await getEmployees(search); setEmployees(data); } catch (error) { toast.error(error.message); } finally { setLoading(false); } };
