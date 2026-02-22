@@ -117,19 +117,45 @@ function AppContent() {
         }>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="analytics" element={<AnalyticsPage />} />
-          <Route path="customers" element={<CustomersPage />} />
-          <Route path="suppliers" element={<SuppliersPage />} />
-          <Route path="employees" element={<EmployeesPage />} />
-          <Route path="sales-reps" element={<SalesRepsPage />} />
-          <Route path="products" element={<ProductsPage />} />
-          <Route path="warehouses" element={<WarehousesPage />} />
-          <Route path="sale-invoices" element={<SaleInvoicesPage />} />
-          <Route path="purchase-invoices" element={<PurchaseInvoicesPage />} />
-          <Route path="expenses" element={<ExpensesPage />} />
-          <Route path="vouchers" element={<VouchersPage />} />
-          <Route path="returns" element={<ReturnsPage />} />
-          <Route path="reports" element={<ReportsPage />} />
+          <Route path="analytics" element={
+            <ProtectedRoute permission="reports"><AnalyticsPage /></ProtectedRoute>
+          } />
+          <Route path="customers" element={
+            <ProtectedRoute permission="customers"><CustomersPage /></ProtectedRoute>
+          } />
+          <Route path="suppliers" element={
+            <ProtectedRoute permission="suppliers"><SuppliersPage /></ProtectedRoute>
+          } />
+          <Route path="employees" element={
+            <ProtectedRoute permission="employees"><EmployeesPage /></ProtectedRoute>
+          } />
+          <Route path="sales-reps" element={
+            <ProtectedRoute permission="sales_reps"><SalesRepsPage /></ProtectedRoute>
+          } />
+          <Route path="products" element={
+            <ProtectedRoute permission="products"><ProductsPage /></ProtectedRoute>
+          } />
+          <Route path="warehouses" element={
+            <ProtectedRoute permission="warehouses"><WarehousesPage /></ProtectedRoute>
+          } />
+          <Route path="sale-invoices" element={
+            <ProtectedRoute permission="sale_invoices"><SaleInvoicesPage /></ProtectedRoute>
+          } />
+          <Route path="purchase-invoices" element={
+            <ProtectedRoute permission="purchase_invoices"><PurchaseInvoicesPage /></ProtectedRoute>
+          } />
+          <Route path="expenses" element={
+            <ProtectedRoute permission="expenses"><ExpensesPage /></ProtectedRoute>
+          } />
+          <Route path="vouchers" element={
+            <ProtectedRoute permission="vouchers"><VouchersPage /></ProtectedRoute>
+          } />
+          <Route path="returns" element={
+            <ProtectedRoute permission="returns"><ReturnsPage /></ProtectedRoute>
+          } />
+          <Route path="reports" element={
+            <ProtectedRoute permission="reports"><ReportsPage /></ProtectedRoute>
+          } />
           
           {/* Admin Only Routes */}
           <Route path="users" element={
