@@ -409,19 +409,24 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
                 <span className="text-white">${formData.subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">الخصم:</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={formData.discount}
-                  onChange={(e) => {
-                    const discount = parseFloat(e.target.value) || 0;
-                    const totals = calculateTotals(formData.items, discount);
-                    setFormData({ ...formData, discount, ...totals });
-                  }}
-                  className="form-input w-32 text-left"
-                />
+                <span className="text-zinc-400">الخصم (%):</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    value={formData.discount_percent}
+                    onChange={(e) => {
+                      const discountPercent = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
+                      const totals = calculateTotals(formData.items, discountPercent);
+                      setFormData({ ...formData, discount_percent: discountPercent, ...totals });
+                    }}
+                    className="form-input w-20 text-center"
+                  />
+                  <span className="text-zinc-500">%</span>
+                  <span className="text-red-500 text-sm">(-${formData.discount_amount.toFixed(2)})</span>
+                </div>
               </div>
               <div className="flex justify-between border-t border-zinc-700 pt-3">
                 <span className="text-white font-semibold">الإجمالي:</span>
