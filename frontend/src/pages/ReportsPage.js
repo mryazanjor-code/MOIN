@@ -345,6 +345,168 @@ export default function ReportsPage() {
     toast.success('تم تصدير التقرير إلى Excel بنجاح');
   };
 
+  // Print Functions
+  const printProfitLossReport = () => {
+    if (!profitLossReport) {
+      toast.error('لا توجد بيانات للطباعة');
+      return;
+    }
+    const content = `
+      <div class="summary-cards">
+        <div class="summary-card positive"><div class="label">إجمالي المبيعات</div><div class="value">$${profitLossReport.revenue?.net_sales?.toFixed(2) || '0.00'}</div></div>
+        <div class="summary-card"><div class="label">إجمالي المشتريات</div><div class="value">$${profitLossReport.costs?.purchases?.toFixed(2) || '0.00'}</div></div>
+        <div class="summary-card negative"><div class="label">إجمالي المصاريف</div><div class="value">$${profitLossReport.expenses?.total?.toFixed(2) || '0.00'}</div></div>
+        <div class="summary-card ${profitLossReport.net_profit >= 0 ? 'positive' : 'negative'}"><div class="label">صافي الربح</div><div class="value">$${profitLossReport.net_profit?.toFixed(2) || '0.00'}</div></div>
+      </div>
+      <div class="profit-loss-table">
+        <div class="row"><span>إجمالي المبيعات</span><span class="text-green">$${profitLossReport.revenue?.sales?.toFixed(2)}</span></div>
+        <div class="row"><span>المرتجعات</span><span class="text-red">-$${profitLossReport.revenue?.returns?.toFixed(2)}</span></div>
+        <div class="row subtotal"><span>صافي المبيعات</span><span class="text-green">$${profitLossReport.revenue?.net_sales?.toFixed(2)}</span></div>
+        <div class="row"><span>تكلفة البضاعة المباعة</span><span class="text-red">-$${profitLossReport.costs?.purchases?.toFixed(2)}</span></div>
+        <div class="row subtotal"><span>مجمل الربح</span><span class="${profitLossReport.costs?.gross_profit >= 0 ? 'text-green' : 'text-red'}">$${profitLossReport.costs?.gross_profit?.toFixed(2)}</span></div>
+        <div class="row"><span>المصاريف التشغيلية</span><span class="text-red">-$${profitLossReport.expenses?.total?.toFixed(2)}</span></div>
+        <div class="row total"><span>صافي الربح/الخسارة</span><span class="${profitLossReport.net_profit >= 0 ? 'text-green' : 'text-red'}">$${profitLossReport.net_profit?.toFixed(2)}</span></div>
+      </div>
+    `;
+    printReport('تقرير الأرباح والخسائر', content, dateRange);
+  };
+
+  const printSalesReport = () => {
+    if (!salesReport?.invoices?.length) {
+      toast.error('لا توجد بيانات للطباعة');
+      return;
+    }
+    const content = `
+      <div class="summary-cards">
+        <div class="summary-card"><div class="label">عدد الفواتير</div><div class="value">${salesReport.summary?.count || 0}</div></div>
+        <div class="summary-card positive"><div class="label">إجمالي المبيعات</div><div class="value">$${salesReport.summary?.total?.toFixed(2) || '0.00'}</div></div>
+        <div class="summary-card negative"><div class="label">إجمالي الخصومات</div><div class="value">$${salesReport.summary?.discount?.toFixed(2) || '0.00'}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>المندوب</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+        <tbody>
+          ${salesReport.invoices.map(inv => `
+            <tr>
+              <td class="text-yellow">${inv.invoice_number}</td>
+              <td>${inv.customer_name}</td>
+              <td>${inv.sales_rep_name}</td>
+              <td class="text-green">$${inv.total?.toFixed(2)}</td>
+              <td>${new Date(inv.created_at).toLocaleDateString('ar-SA')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    printReport('تقرير المبيعات', content, dateRange);
+  };
+
+  const printPurchasesReport = () => {
+    if (!purchasesReport?.invoices?.length) {
+      toast.error('لا توجد بيانات للطباعة');
+      return;
+    }
+    const content = `
+      <div class="summary-cards">
+        <div class="summary-card"><div class="label">عدد الفواتير</div><div class="value">${purchasesReport.summary?.count || 0}</div></div>
+        <div class="summary-card"><div class="label">إجمالي المشتريات</div><div class="value">$${purchasesReport.summary?.total?.toFixed(2) || '0.00'}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>رقم الفاتورة</th><th>المورد</th><th>المستودع</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+        <tbody>
+          ${purchasesReport.invoices.map(inv => `
+            <tr>
+              <td class="text-yellow">${inv.invoice_number}</td>
+              <td>${inv.supplier_name}</td>
+              <td>${inv.warehouse_name}</td>
+              <td class="text-green">$${inv.total?.toFixed(2)}</td>
+              <td>${new Date(inv.created_at).toLocaleDateString('ar-SA')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    printReport('تقرير المشتريات', content, dateRange);
+  };
+
+  const printExpensesReport = () => {
+    if (!expensesReport) {
+      toast.error('لا توجد بيانات للطباعة');
+      return;
+    }
+    const categoriesRows = Object.entries(expensesReport.by_category || {}).map(([cat, amount]) => `
+      <tr><td>${cat || 'غير مصنف'}</td><td class="text-red">$${amount?.toFixed(2)}</td></tr>
+    `).join('');
+    
+    const content = `
+      <div class="summary-cards">
+        <div class="summary-card"><div class="label">عدد المصاريف</div><div class="value">${expensesReport.summary?.count || 0}</div></div>
+        <div class="summary-card negative"><div class="label">إجمالي المصاريف</div><div class="value">$${expensesReport.summary?.total?.toFixed(2) || '0.00'}</div></div>
+      </div>
+      <h3 style="font-size: 18px; margin: 20px 0 10px; color: #1e293b;">المصاريف حسب الفئة</h3>
+      <table>
+        <thead><tr><th>الفئة</th><th>المبلغ</th></tr></thead>
+        <tbody>${categoriesRows}</tbody>
+      </table>
+    `;
+    printReport('تقرير المصاريف', content, dateRange);
+  };
+
+  const printSalesRepsReport = () => {
+    if (!salesRepsReport?.length) {
+      toast.error('لا توجد بيانات للطباعة');
+      return;
+    }
+    const content = `
+      <table>
+        <thead><tr><th>المندوب</th><th>عدد الفواتير</th><th>إجمالي المبيعات</th><th>المرتجعات</th><th>صافي المبيعات</th><th>العمولة</th></tr></thead>
+        <tbody>
+          ${salesRepsReport.map(rep => `
+            <tr>
+              <td>${rep.name}</td>
+              <td>${rep.sales_count}</td>
+              <td class="text-green">$${rep.total_sales?.toFixed(2)}</td>
+              <td class="text-red">$${rep.total_returns?.toFixed(2)}</td>
+              <td class="${rep.net_sales >= 0 ? 'text-green' : 'text-red'}">$${rep.net_sales?.toFixed(2)}</td>
+              <td class="text-yellow">$${rep.commission_amount?.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    printReport('تقرير أداء المندوبين', content, dateRange);
+  };
+
+  const printInventoryReport = () => {
+    if (!inventoryReport?.stock?.length) {
+      toast.error('لا توجد بيانات للطباعة');
+      return;
+    }
+    const content = `
+      <div class="summary-cards">
+        <div class="summary-card"><div class="label">إجمالي المنتجات</div><div class="value">${inventoryReport.summary?.products_count || 0}</div></div>
+        <div class="summary-card"><div class="label">إجمالي القطع</div><div class="value">${inventoryReport.summary?.total_items || 0}</div></div>
+        <div class="summary-card positive"><div class="label">قيمة المخزون</div><div class="value">$${inventoryReport.summary?.total_value?.toFixed(2) || '0.00'}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>المنتج</th><th>الباركود</th><th>المستودع</th><th>الكمية</th><th>سعر الشراء</th><th>سعر البيع</th><th>القيمة</th></tr></thead>
+        <tbody>
+          ${inventoryReport.stock.map(item => `
+            <tr>
+              <td>${item.product_name}</td>
+              <td>${item.product_barcode || '-'}</td>
+              <td>${item.warehouse_name}</td>
+              <td>${item.quantity}</td>
+              <td>$${item.purchase_price?.toFixed(2)}</td>
+              <td class="text-green">$${item.sale_price?.toFixed(2)}</td>
+              <td class="text-yellow">$${item.total_value?.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    printReport('تقرير المخزون', content, dateRange);
+  };
+
   const tabs = [
     { id: 'overview', label: 'نظرة عامة', icon: BarChart3 },
     { id: 'sales', label: 'المبيعات', icon: TrendingUp },
