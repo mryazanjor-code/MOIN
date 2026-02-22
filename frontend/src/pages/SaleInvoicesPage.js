@@ -302,20 +302,27 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
 
             {/* Barcode Input */}
             <div className="bg-zinc-800/50 rounded-lg p-4">
-              <form onSubmit={handleBarcodeSubmit} className="flex gap-3">
+              <div className="flex gap-3">
                 <input
                   type="text"
                   value={barcodeInput}
                   onChange={(e) => setBarcodeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleBarcodeSubmit(e);
+                    }
+                  }}
                   placeholder="امسح الباركود أو أدخله يدوياً..."
                   className="form-input flex-1"
                   disabled={!formData.warehouse_id}
                   data-testid="barcode-input"
                 />
-                <button type="submit" className="btn-outline" disabled={!formData.warehouse_id}>
+                <button type="button" onClick={handleBarcodeSubmit} className="btn-outline" disabled={!formData.warehouse_id}>
                   إضافة
                 </button>
-              </form>
+              </div>
             </div>
 
             {/* Products Selection */}
