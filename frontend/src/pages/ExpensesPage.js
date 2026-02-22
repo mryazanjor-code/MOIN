@@ -18,7 +18,7 @@ const CategoryModal = ({ isOpen, onClose, categories, onSave }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header"><h2 className="text-xl font-bold text-white">إضافة فئة مصاريف</h2><button onClick={onClose} className="text-zinc-400 hover:text-white"><X size={24} /></button></div>
         <form onSubmit={handleSubmit}>
@@ -47,7 +47,7 @@ const ExpenseModal = ({ isOpen, onClose, categories, onSave }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header"><h2 className="text-xl font-bold text-white">إضافة مصروف</h2><button onClick={onClose} className="text-zinc-400 hover:text-white"><X size={24} /></button></div>
         <form onSubmit={handleSubmit}>

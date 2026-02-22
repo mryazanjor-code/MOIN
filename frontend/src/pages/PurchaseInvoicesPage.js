@@ -94,7 +94,7 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content max-w-4xl max-h-[95vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header sticky top-0 bg-zinc-900 z-10">
           <h2 className="text-xl font-bold text-white flex items-center gap-2"><ShoppingCart size={24} className="text-yellow-500" />إنشاء فاتورة شراء</h2>

@@ -63,7 +63,7 @@ const CustomerModal = ({ isOpen, onClose, customer, onSave }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="text-xl font-bold text-white">
@@ -167,7 +167,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, itemName }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="text-xl font-bold text-white">تأكيد الحذف</h2>

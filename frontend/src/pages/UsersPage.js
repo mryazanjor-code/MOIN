@@ -124,7 +124,7 @@ const UserModal = ({ isOpen, onClose, user, onSave }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content max-w-2xl max-h-[95vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header sticky top-0 bg-zinc-900 z-10">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -287,7 +287,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, username }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="text-xl font-bold text-white">تأكيد الحذف</h2>

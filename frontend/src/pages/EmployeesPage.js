@@ -33,7 +33,7 @@ const EmployeeModal = ({ isOpen, onClose, employee, onSave }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="text-xl font-bold text-white">{employee ? 'تعديل الموظف' : 'إضافة موظف جديد'}</h2>
