@@ -29,8 +29,8 @@ import SettingsPage from './pages/SettingsPage';
 import './App.css';
 
 // Protected Route Component
-const ProtectedRoute = ({ children, adminOnly = false }) => {
-  const { user, loading, isAdmin } = useAuth();
+const ProtectedRoute = ({ children, adminOnly = false, permission = null }) => {
+  const { user, loading, isAdmin, hasPermission } = useAuth();
 
   if (loading) {
     return (
@@ -48,6 +48,11 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
   }
 
   if (adminOnly && !isAdmin()) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  // Check specific permission if required
+  if (permission && !isAdmin() && !hasPermission(permission)) {
     return <Navigate to="/dashboard" replace />;
   }
 
