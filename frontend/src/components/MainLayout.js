@@ -62,7 +62,7 @@ const NavSection = ({ title, children }) => (
 );
 
 export default function MainLayout() {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, hasPermission } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stockAlerts, setStockAlerts] = useState([]);
@@ -88,6 +88,12 @@ export default function MainLayout() {
     const interval = setInterval(fetchAlerts, 300000);
     return () => clearInterval(interval);
   }, []);
+
+  // Helper to check if user can access a section
+  const canAccess = (permission) => {
+    if (isAdmin()) return true;
+    return hasPermission(permission);
+  };
 
   return (
     <div className="min-h-screen bg-zinc-950">
