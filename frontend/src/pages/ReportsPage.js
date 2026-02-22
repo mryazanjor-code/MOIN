@@ -1,11 +1,163 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, TrendingUp, TrendingDown, DollarSign, Package, Users, Warehouse, FileText, Download, FileSpreadsheet } from 'lucide-react';
+import { BarChart3, TrendingUp, TrendingDown, DollarSign, Package, Users, Warehouse, FileText, Download, FileSpreadsheet, Printer } from 'lucide-react';
 import { getSalesReport, getPurchasesReport, getExpensesReport, getSalesRepsReport, getInventoryReport, getProfitLossReport, getWarehouses } from '../services/api';
 import { toast } from 'sonner';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 
 const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png";
+
+// Print Report Function
+const printReport = (title, content, dateRange) => {
+  const printWindow = window.open('', '_blank');
+  const dateFrom = dateRange?.from ? new Date(dateRange.from).toLocaleDateString('ar-SA') : 'غير محدد';
+  const dateTo = dateRange?.to ? new Date(dateRange.to).toLocaleDateString('ar-SA') : 'غير محدد';
+  const currentDate = new Date().toLocaleDateString('ar-SA');
+  const currentTime = new Date().toLocaleTimeString('ar-SA');
+  
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html dir="rtl" lang="ar">
+    <head>
+      <meta charset="UTF-8">
+      <title>${title} - MOIN International Trade</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+          font-family: 'Cairo', sans-serif; 
+          direction: rtl; 
+          padding: 20px; 
+          background: #fff;
+          color: #1a1a1a;
+        }
+        .header { 
+          display: flex; 
+          justify-content: space-between; 
+          align-items: center; 
+          border-bottom: 3px solid #eab308; 
+          padding-bottom: 20px; 
+          margin-bottom: 30px; 
+        }
+        .logo { height: 70px; }
+        .company-info { text-align: left; }
+        .company-name { font-size: 24px; font-weight: 700; color: #1a1a1a; }
+        .company-subtitle { font-size: 14px; color: #666; }
+        .report-title { 
+          text-align: center; 
+          font-size: 28px; 
+          font-weight: 700; 
+          color: #1a1a1a; 
+          margin-bottom: 20px;
+          padding: 15px;
+          background: linear-gradient(135deg, #fef3c7, #fde68a);
+          border-radius: 10px;
+        }
+        .date-range { 
+          text-align: center; 
+          color: #666; 
+          margin-bottom: 30px; 
+          font-size: 14px;
+          padding: 10px;
+          background: #f9fafb;
+          border-radius: 8px;
+        }
+        .summary-cards {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 15px;
+          margin-bottom: 30px;
+        }
+        .summary-card {
+          background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+          padding: 20px;
+          border-radius: 12px;
+          border: 1px solid #e2e8f0;
+          text-align: center;
+        }
+        .summary-card .label { font-size: 12px; color: #64748b; margin-bottom: 5px; }
+        .summary-card .value { font-size: 24px; font-weight: 700; color: #1e293b; }
+        .summary-card.positive .value { color: #16a34a; }
+        .summary-card.negative .value { color: #dc2626; }
+        table { 
+          width: 100%; 
+          border-collapse: collapse; 
+          margin-top: 20px;
+          font-size: 13px;
+        }
+        th { 
+          background: linear-gradient(135deg, #1e293b, #334155); 
+          color: white; 
+          padding: 12px 8px; 
+          text-align: right;
+          font-weight: 600;
+        }
+        td { 
+          padding: 10px 8px; 
+          border-bottom: 1px solid #e2e8f0; 
+          text-align: right;
+        }
+        tr:nth-child(even) { background: #f8fafc; }
+        tr:hover { background: #fef3c7; }
+        .text-green { color: #16a34a; font-weight: 600; }
+        .text-red { color: #dc2626; font-weight: 600; }
+        .text-yellow { color: #ca8a04; font-weight: 600; }
+        .footer { 
+          margin-top: 40px; 
+          padding-top: 20px; 
+          border-top: 2px solid #e2e8f0; 
+          text-align: center; 
+          color: #64748b;
+          font-size: 12px;
+        }
+        .profit-loss-table { margin-top: 20px; }
+        .profit-loss-table .row {
+          display: flex;
+          justify-content: space-between;
+          padding: 12px 15px;
+          border-bottom: 1px solid #e2e8f0;
+        }
+        .profit-loss-table .row.total {
+          background: linear-gradient(135deg, #fef3c7, #fde68a);
+          font-weight: 700;
+          font-size: 16px;
+          border-radius: 8px;
+          margin-top: 10px;
+        }
+        .profit-loss-table .row.subtotal {
+          background: #f1f5f9;
+          font-weight: 600;
+        }
+        @media print {
+          body { padding: 10px; }
+          .no-print { display: none; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <img src="${COMPANY_LOGO}" alt="Logo" class="logo" />
+        <div class="company-info">
+          <div class="company-name">MOIN International Trade</div>
+          <div class="company-subtitle">نظام إدارة المحاسبة والمستودعات</div>
+        </div>
+      </div>
+      <div class="report-title">${title}</div>
+      <div class="date-range">
+        <strong>الفترة:</strong> من ${dateFrom} إلى ${dateTo} | 
+        <strong>تاريخ الطباعة:</strong> ${currentDate} - ${currentTime}
+      </div>
+      ${content}
+      <div class="footer">
+        <p>تم إنشاء هذا التقرير بواسطة نظام MOIN للتجارة الدولية</p>
+        <p>© ${new Date().getFullYear()} جميع الحقوق محفوظة</p>
+      </div>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+  setTimeout(() => { printWindow.print(); }, 500);
+};
 
 const ReportCard = ({ title, icon: Icon, value, subtitle, color = 'yellow', trend }) => (
   <div className="stat-card">
