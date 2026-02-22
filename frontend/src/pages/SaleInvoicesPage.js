@@ -29,8 +29,17 @@ import {
   getSettings
 } from '../services/api';
 import { toast } from 'sonner';
-
-const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png";
+import { 
+  getPrintStyles, 
+  generatePrintHeader, 
+  generatePrintFooter, 
+  generateSignatures,
+  getStatusBadgeClass,
+  formatDate,
+  formatDateTime,
+  printDocument,
+  COMPANY_LOGO
+} from '../utils/printStyles';
 
 const InvoiceModal = ({ isOpen, onClose, onSave }) => {
   const [customers, setCustomers] = useState([]);
