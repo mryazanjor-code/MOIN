@@ -501,7 +501,91 @@ const ViewInvoiceModal = ({ isOpen, onClose, invoice }) => {
   }, [isOpen]);
 
   const handlePrint = () => {
-    window.print();
+    const discountPercent = invoice.discount_percent || 0;
+    const discountAmount = invoice.discount_amount || invoice.discount || 0;
+    
+    const content = `
+      ${generatePrintHeader('فاتورة بيع', invoice.invoice_number)}
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">العميل</span>
+          <span class="info-value">${invoice.customer_name}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">التاريخ</span>
+          <span class="info-value">${formatDate(invoice.created_at)}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">المندوب</span>
+          <span class="info-value">${invoice.sales_rep_name}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">المستودع</span>
+          <span class="info-value">${invoice.warehouse_name}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">حالة الدفع</span>
+          <span class="info-value"><span class="status-badge ${getStatusBadgeClass(invoice.payment_status)}">${invoice.payment_status}</span></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">وقت الطباعة</span>
+          <span class="info-value">${formatDateTime()}</span>
+        </div>
+      </div>
+      
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th class="number">#</th>
+            <th>المنتج</th>
+            <th class="number">الكمية</th>
+            <th class="price">السعر</th>
+            <th class="total">الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${invoice.items?.map((item, index) => `
+            <tr>
+              <td class="number">${index + 1}</td>
+              <td>${item.product_name}</td>
+              <td class="number">${item.quantity}</td>
+              <td class="price">$${item.unit_price?.toFixed(2)}</td>
+              <td class="total">$${item.total?.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      
+      <div class="totals-section">
+        <div class="total-row subtotal">
+          <span class="label">المجموع الفرعي</span>
+          <span class="value">$${invoice.subtotal?.toFixed(2)}</span>
+        </div>
+        ${discountAmount > 0 ? `
+          <div class="total-row discount">
+            <span class="label">الخصم (${discountPercent}%)</span>
+            <span class="value">-$${discountAmount?.toFixed(2)}</span>
+          </div>
+        ` : ''}
+        <div class="total-row grand-total">
+          <span class="label">الإجمالي</span>
+          <span class="value">$${invoice.total?.toFixed(2)}</span>
+        </div>
+      </div>
+      
+      ${invoice.notes ? `
+        <div class="notes-section">
+          <div class="notes-title">ملاحظات</div>
+          <div class="notes-content">${invoice.notes}</div>
+        </div>
+      ` : ''}
+      
+      ${generateSignatures(['المستلم', 'المحاسب', 'المدير'])}
+      ${generatePrintFooter()}
+    `;
+    
+    printDocument(content);
   };
 
   if (!isOpen || !invoice) return null;
