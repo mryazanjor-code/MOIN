@@ -287,9 +287,12 @@ async def login(request: LoginRequest):
     if not user.get("is_active", True):
         raise HTTPException(status_code=401, detail="هذا الحساب معطل")
     
-    token = create_access_token({"sub": user["id"], "role": user["role"]})
+    user_id = user.get("id") or str(user.get("_id"))
+    user_role = user.get("role", "admin" if user.get("is_admin") else "user")
     
-    await log_activity(user["id"], user["username"], "تسجيل دخول", "تم تسجيل الدخول بنجاح")
+    token = create_access_token({"sub": user_id, "role": user_role})
+    
+    await log_activity(user_id, user["username"], "تسجيل دخول", "تم تسجيل الدخول بنجاح")
     
     return {
         "access_token": token,
