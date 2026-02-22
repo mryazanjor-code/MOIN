@@ -101,3 +101,61 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  نظام ERP عربي كامل للتجارة الدولية - MOIN International Trade
+  التعديلات المطلوبة:
+  1. إضافة خيار الطباعة إلى صفحة التقارير بشكل احترافي
+  2. منع إغلاق نوافذ إدخال البيانات عند الضغط خارجها
+
+backend:
+  - task: "API endpoints working"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+
+frontend:
+  - task: "إضافة خيار الطباعة إلى صفحة التقارير"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/ReportsPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "تمت إضافة وظيفة الطباعة الاحترافية لجميع التقارير مع تصميم جميل يشمل شعار الشركة والتاريخ"
+        
+  - task: "منع إغلاق نوافذ الإدخال عند الضغط خارجها"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/*.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "تم إزالة onClick={onClose} من modal-overlay في جميع صفحات الإدخال"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "طباعة التقارير"
+    - "نوافذ الإدخال"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "تم تنفيذ التعديلات المطلوبة: 1) إضافة طباعة احترافية للتقارير 2) منع إغلاق نوافذ الإدخال عند الضغط خارجها"
