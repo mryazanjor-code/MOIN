@@ -92,11 +92,13 @@ const InvoiceModal = ({ isOpen, onClose, onSave }) => {
     fetchStock();
   }, [formData.warehouse_id]);
 
-  const calculateTotals = (items, discount) => {
+  const calculateTotals = (items, discountPercent) => {
     const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+    const discountAmount = (subtotal * discountPercent) / 100;
     return {
       subtotal,
-      total: subtotal - discount
+      discount_amount: discountAmount,
+      total: subtotal - discountAmount
     };
   };
 
