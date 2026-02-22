@@ -15,6 +15,12 @@ import {
 } from 'lucide-react';
 import { getCustomers, createCustomer, updateCustomer, deleteCustomer } from '../services/api';
 import { toast } from 'sonner';
+import { 
+  generatePrintHeader, 
+  generatePrintFooter, 
+  formatDate,
+  printDocument
+} from '../utils/printStyles';
 
 const CustomerModal = ({ isOpen, onClose, customer, onSave }) => {
   const [formData, setFormData] = useState({
