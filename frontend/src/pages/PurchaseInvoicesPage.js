@@ -188,44 +188,47 @@ export default function PurchaseInvoicesPage() {
 
   const handlePrint = () => {
     const totalPurchases = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
-    const printContent = `
-      <html dir="rtl">
-      <head>
-        <title>تقرير فواتير الشراء - MOIN</title>
-        <style>
-          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
-          h1 { text-align: center; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .logo { width: 80px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
-          th { background: #f5f5f5; font-weight: bold; }
-          .green { color: green; }
-          .total { margin-top: 20px; font-weight: bold; font-size: 18px; }
-          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
-          <h1>MOIN INTERNATIONAL TRADE</h1>
-          <h2>تقرير فواتير الشراء</h2>
-        </div>
-        <table>
-          <thead><tr><th>#</th><th>رقم الفاتورة</th><th>المورد</th><th>المستودع</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
-          <tbody>
-            ${invoices.map((inv, i) => `<tr><td>${i + 1}</td><td>${inv.invoice_number}</td><td>${inv.supplier_name}</td><td>${inv.warehouse_name}</td><td class="green">$${inv.total?.toFixed(2)}</td><td>${new Date(inv.created_at).toLocaleDateString('ar-SA')}</td></tr>`).join('')}
-          </tbody>
-        </table>
-        <div class="total">إجمالي المشتريات: $${totalPurchases.toFixed(2)}</div>
-        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
-      </body>
-      </html>
+    const content = `
+      ${generatePrintHeader('تقرير فواتير الشراء')}
+      <div class="summary-cards">
+        <div class="summary-card"><div class="card-label">عدد الفواتير</div><div class="card-value">${invoices.length}</div></div>
+        <div class="summary-card positive"><div class="card-label">إجمالي المشتريات</div><div class="card-value">$${totalPurchases.toFixed(2)}</div></div>
+      </div>
+      ${dateFilter.from || dateFilter.to ? `<div class="notes-section" style="margin-bottom: 15px;"><div class="notes-title">فترة التقرير</div><div class="notes-content">من ${dateFilter.from || 'البداية'} إلى ${dateFilter.to || 'الآن'}</div></div>` : ''}
+      <table class="items-table">
+        <thead><tr><th class="number">#</th><th>رقم الفاتورة</th><th>المورد</th><th>المستودع</th><th class="total">الإجمالي</th><th>التاريخ</th></tr></thead>
+        <tbody>${invoices.map((inv, i) => `<tr><td class="number">${i + 1}</td><td style="color: #ca8a04; font-weight: 600;">${inv.invoice_number}</td><td>${inv.supplier_name}</td><td>${inv.warehouse_name}</td><td class="total">$${inv.total?.toFixed(2)}</td><td>${formatDate(inv.created_at)}</td></tr>`).join('')}</tbody>
+      </table>
+      ${generatePrintFooter()}
     `;
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+    printDocument(content);
+  };
+
+  const handlePrintInvoice = (invoice) => {
+    const discountPercent = invoice.discount_percent || 0;
+    const discountAmount = invoice.discount_amount || invoice.discount || 0;
+    const content = `
+      ${generatePrintHeader('فاتورة شراء', invoice.invoice_number)}
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">المورد</span><span class="info-value">${invoice.supplier_name}</span></div>
+        <div class="info-item"><span class="info-label">التاريخ</span><span class="info-value">${formatDate(invoice.created_at)}</span></div>
+        <div class="info-item"><span class="info-label">المستودع</span><span class="info-value">${invoice.warehouse_name}</span></div>
+        <div class="info-item"><span class="info-label">وقت الطباعة</span><span class="info-value">${formatDateTime()}</span></div>
+      </div>
+      <table class="items-table">
+        <thead><tr><th class="number">#</th><th>المنتج</th><th class="number">الكمية</th><th class="price">السعر</th><th class="total">الإجمالي</th></tr></thead>
+        <tbody>${invoice.items?.map((item, index) => `<tr><td class="number">${index + 1}</td><td>${item.product_name}</td><td class="number">${item.quantity}</td><td class="price">$${item.unit_price?.toFixed(2)}</td><td class="total">$${item.total?.toFixed(2)}</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="totals-section">
+        <div class="total-row subtotal"><span class="label">المجموع الفرعي</span><span class="value">$${invoice.subtotal?.toFixed(2)}</span></div>
+        ${discountAmount > 0 ? `<div class="total-row discount"><span class="label">الخصم (${discountPercent}%)</span><span class="value">-$${discountAmount?.toFixed(2)}</span></div>` : ''}
+        <div class="total-row grand-total"><span class="label">الإجمالي</span><span class="value">$${invoice.total?.toFixed(2)}</span></div>
+      </div>
+      ${invoice.notes ? `<div class="notes-section"><div class="notes-title">ملاحظات</div><div class="notes-content">${invoice.notes}</div></div>` : ''}
+      ${generateSignatures(['المستلم', 'المحاسب', 'المدير'])}
+      ${generatePrintFooter()}
+    `;
+    printDocument(content);
   };
 
   return (
