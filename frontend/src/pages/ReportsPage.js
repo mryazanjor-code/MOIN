@@ -606,7 +606,10 @@ export default function ReportsPage() {
             <ReportCard title="إجمالي المصاريف" icon={TrendingDown} value={`$${expensesReport.summary?.total?.toFixed(2) || '0.00'}`} color="red" />
           </div>
           <div className="stat-card">
-            <h3 className="text-lg font-semibold text-white mb-4">المصاريف حسب الفئة</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white">المصاريف حسب الفئة</h3>
+              <button onClick={printExpensesReport} className="btn-outline flex items-center gap-2"><Printer size={16} />طباعة</button>
+            </div>
             <div className="space-y-3">{Object.entries(expensesReport.by_category || {}).map(([cat, amount]) => (<div key={cat} className="flex justify-between items-center py-2 border-b border-zinc-800"><span className="text-zinc-300">{cat || 'غير مصنف'}</span><span className="text-red-500 font-semibold">${amount?.toFixed(2)}</span></div>))}</div>
           </div>
         </div>
