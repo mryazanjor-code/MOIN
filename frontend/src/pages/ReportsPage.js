@@ -592,7 +592,7 @@ export default function ReportsPage() {
             <ReportCard title="إجمالي المشتريات" icon={TrendingDown} value={`$${purchasesReport.summary?.total?.toFixed(2) || '0.00'}`} color="blue" />
           </div>
           <div className="stat-card overflow-hidden p-0">
-            <div className="p-4 border-b border-zinc-800 flex justify-between"><h3 className="text-lg font-semibold text-white">فواتير الشراء</h3><button onClick={exportPurchasesReport} className="btn-outline flex items-center gap-2"><FileSpreadsheet size={16} />تصدير Excel</button></div>
+            <div className="p-4 border-b border-zinc-800 flex justify-between"><h3 className="text-lg font-semibold text-white">فواتير الشراء</h3><div className="flex gap-2"><button onClick={printPurchasesReport} className="btn-outline flex items-center gap-2"><Printer size={16} />طباعة</button><button onClick={exportPurchasesReport} className="btn-outline flex items-center gap-2"><FileSpreadsheet size={16} />تصدير Excel</button></div></div>
             {purchasesReport.invoices?.length > 0 ? (<div className="overflow-x-auto"><table className="data-table"><thead><tr><th>الفاتورة</th><th>المورد</th><th>المستودع</th><th>الإجمالي</th><th>التاريخ</th></tr></thead><tbody>{purchasesReport.invoices.slice(0, 20).map((inv, i) => (<tr key={i}><td className="font-mono text-yellow-500">{inv.invoice_number}</td><td className="text-white">{inv.supplier_name}</td><td className="text-zinc-300">{inv.warehouse_name}</td><td className="text-green-500">${inv.total?.toFixed(2)}</td><td className="text-zinc-400">{new Date(inv.created_at).toLocaleDateString('ar-SA')}</td></tr>))}</tbody></table></div>) : (<p className="text-zinc-500 text-center py-8">لا توجد بيانات</p>)}
           </div>
         </div>
