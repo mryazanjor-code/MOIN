@@ -354,23 +354,122 @@ const TransferModal = ({ isOpen, onClose, warehouses, onTransfer }) => {
 const PrintInventoryModal = ({ isOpen, onClose, warehouse, stock }) => {
   if (!isOpen) return null;
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   const totalItems = stock.reduce((sum, s) => sum + s.quantity, 0);
   const totalValue = stock.reduce((sum, s) => sum + (s.quantity * (s.purchase_price || 0)), 0);
+
+  const handlePrint = () => {
+    const tableRows = stock.map((item, index) => `
+      <tr>
+        <td class="number">${index + 1}</td>
+        <td>${item.product_name}</td>
+        <td style="font-family: monospace; font-size: 10px;">${item.product_barcode || '-'}</td>
+        <td class="number">${item.quantity}</td>
+        <td class="price">$${item.purchase_price?.toFixed(2) || '0.00'}</td>
+        <td class="price">$${item.sale_price?.toFixed(2) || '0.00'}</td>
+        <td class="total">$${(item.quantity * (item.purchase_price || 0)).toFixed(2)}</td>
+      </tr>
+    `).join('');
+
+    const content = `
+      ${generatePrintHeader('تقرير جرد المستودع', `رمز المستودع: ${warehouse?.code}`)}
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">اسم المستودع:</span>
+          <span class="info-value">${warehouse?.name || '-'}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">رمز المستودع:</span>
+          <span class="info-value">${warehouse?.code || '-'}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">الموقع:</span>
+          <span class="info-value">${warehouse?.location || '-'}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">تاريخ الجرد:</span>
+          <span class="info-value">${formatDate(new Date())}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">نوع المستودع:</span>
+          <span class="info-value">${warehouse?.warehouse_type || 'عادي'}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">الحالة:</span>
+          <span class="info-value">${warehouse?.is_damaged ? 'مستودع تالف' : 'نشط'}</span>
+        </div>
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-label">عدد المنتجات</div>
+          <div class="card-value">${stock.length}</div>
+        </div>
+        <div class="summary-card warning">
+          <div class="card-label">إجمالي القطع</div>
+          <div class="card-value">${totalItems}</div>
+        </div>
+        <div class="summary-card positive">
+          <div class="card-label">إجمالي القيمة</div>
+          <div class="card-value">$${totalValue.toFixed(2)}</div>
+        </div>
+      </div>
+
+      ${stock.length > 0 ? `
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width: 40px;">#</th>
+              <th>المنتج</th>
+              <th>الباركود</th>
+              <th style="width: 70px;">الكمية</th>
+              <th style="width: 90px;">سعر الشراء</th>
+              <th style="width: 90px;">سعر البيع</th>
+              <th style="width: 100px;">القيمة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      ` : `
+        <div style="text-align: center; padding: 40px; background: #f8fafc; border-radius: 8px; color: #64748b;">
+          لا توجد منتجات في هذا المستودع
+        </div>
+      `}
+
+      <div class="totals-section">
+        <div class="total-row subtotal">
+          <span class="label">عدد المنتجات:</span>
+          <span class="value">${stock.length}</span>
+        </div>
+        <div class="total-row subtotal">
+          <span class="label">إجمالي القطع:</span>
+          <span class="value">${totalItems}</span>
+        </div>
+        <div class="total-row grand-total">
+          <span class="label">إجمالي القيمة:</span>
+          <span class="value">$${totalValue.toFixed(2)}</span>
+        </div>
+      </div>
+
+      ${generateSignatures(['أمين المستودع', 'المحاسب', 'المدير'])}
+      ${generatePrintFooter()}
+    `;
+
+    printDocument(content);
+  };
 
   return (
     <div className="modal-overlay">
       <div className="modal-content max-w-4xl max-h-[95vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header no-print">
+        <div className="modal-header">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Printer size={24} className="text-yellow-500" />
             طباعة جرد المستودع
           </h2>
           <div className="flex items-center gap-2">
-            <button onClick={handlePrint} className="btn-gold flex items-center gap-2">
+            <button onClick={handlePrint} className="btn-gold flex items-center gap-2" data-testid="print-inventory-btn">
               <Printer size={18} />
               طباعة
             </button>
@@ -380,82 +479,93 @@ const PrintInventoryModal = ({ isOpen, onClose, warehouse, stock }) => {
           </div>
         </div>
         
-        <div className="modal-body print-content" id="inventory-print">
-          {/* Print Header */}
-          <div className="text-center mb-6 print-header">
-            <img src={COMPANY_LOGO} alt="MOIN" className="w-20 h-20 mx-auto mb-2 print-logo" />
-            <h1 className="text-xl font-bold text-white print:text-black">MOIN INTERNATIONAL TRADE</h1>
-            <p className="text-zinc-400 print:text-gray-600">تقرير جرد المستودع</p>
+        <div className="modal-body">
+          {/* Preview Header */}
+          <div className="text-center mb-6 pb-4 border-b border-zinc-700">
+            <img src={COMPANY_LOGO} alt="MOIN" className="w-16 h-16 mx-auto mb-2" />
+            <h1 className="text-lg font-bold text-white">MOIN INTERNATIONAL TRADE</h1>
+            <p className="text-zinc-400 text-sm">معاينة تقرير جرد المستودع</p>
           </div>
 
-          {/* Warehouse Info */}
-          <div className="bg-zinc-800/50 rounded-lg p-4 mb-6 print:bg-gray-100 print:border">
+          {/* Warehouse Info Preview */}
+          <div className="bg-zinc-800/50 rounded-lg p-4 mb-6">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-zinc-400 print:text-gray-600">اسم المستودع:</p>
-                <p className="text-white font-semibold print:text-black">{warehouse?.name}</p>
+                <p className="text-zinc-400">اسم المستودع:</p>
+                <p className="text-white font-semibold">{warehouse?.name}</p>
               </div>
               <div className="text-left">
-                <p className="text-zinc-400 print:text-gray-600">رمز المستودع:</p>
-                <p className="text-yellow-500 font-mono print:text-black">{warehouse?.code}</p>
+                <p className="text-zinc-400">رمز المستودع:</p>
+                <p className="text-yellow-500 font-mono">{warehouse?.code}</p>
               </div>
               <div>
-                <p className="text-zinc-400 print:text-gray-600">تاريخ الجرد:</p>
-                <p className="text-white print:text-black">{new Date().toLocaleDateString('ar-SA')}</p>
+                <p className="text-zinc-400">تاريخ الجرد:</p>
+                <p className="text-white">{new Date().toLocaleDateString('ar-SA')}</p>
               </div>
               <div className="text-left">
-                <p className="text-zinc-400 print:text-gray-600">الوقت:</p>
-                <p className="text-white print:text-black">{new Date().toLocaleTimeString('ar-SA')}</p>
+                <p className="text-zinc-400">الوقت:</p>
+                <p className="text-white">{new Date().toLocaleTimeString('ar-SA')}</p>
               </div>
             </div>
           </div>
 
-          {/* Stock Table */}
-          <div className="overflow-x-auto mb-6">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b-2 border-zinc-700 print:border-gray-300">
-                  <th className="text-right py-2 text-zinc-400 print:text-gray-600">#</th>
-                  <th className="text-right py-2 text-zinc-400 print:text-gray-600">المنتج</th>
-                  <th className="text-right py-2 text-zinc-400 print:text-gray-600">الباركود</th>
-                  <th className="text-center py-2 text-zinc-400 print:text-gray-600">الكمية</th>
-                  <th className="text-center py-2 text-zinc-400 print:text-gray-600">سعر الشراء</th>
-                  <th className="text-left py-2 text-zinc-400 print:text-gray-600">القيمة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stock.map((item, index) => (
-                  <tr key={index} className="border-b border-zinc-800 print:border-gray-200">
-                    <td className="py-2 text-zinc-400 print:text-gray-600">{index + 1}</td>
-                    <td className="py-2 text-white print:text-black">{item.product_name}</td>
-                    <td className="py-2 text-zinc-400 font-mono text-xs print:text-gray-600">{item.product_barcode || '-'}</td>
-                    <td className="py-2 text-center text-white font-semibold print:text-black">{item.quantity}</td>
-                    <td className="py-2 text-center text-zinc-300 print:text-black">${item.purchase_price?.toFixed(2) || '0.00'}</td>
-                    <td className="py-2 text-left text-green-500 print:text-black">${(item.quantity * (item.purchase_price || 0)).toFixed(2)}</td>
+          {/* Summary Cards Preview */}
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="bg-zinc-800/50 rounded-lg p-4 border border-zinc-700 text-center">
+              <p className="text-zinc-400 text-sm">عدد المنتجات</p>
+              <p className="text-2xl font-bold text-white">{stock.length}</p>
+            </div>
+            <div className="bg-zinc-800/50 rounded-lg p-4 border border-zinc-700 text-center">
+              <p className="text-zinc-400 text-sm">إجمالي القطع</p>
+              <p className="text-2xl font-bold text-yellow-500">{totalItems}</p>
+            </div>
+            <div className="bg-zinc-800/50 rounded-lg p-4 border border-zinc-700 text-center">
+              <p className="text-zinc-400 text-sm">إجمالي القيمة</p>
+              <p className="text-2xl font-bold text-green-500">${totalValue.toFixed(2)}</p>
+            </div>
+          </div>
+
+          {/* Stock Table Preview */}
+          {stock.length === 0 ? (
+            <div className="text-center py-12 bg-zinc-800/30 rounded-lg">
+              <Package size={48} className="text-zinc-600 mx-auto mb-4" />
+              <p className="text-zinc-400">لا توجد منتجات في هذا المستودع</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b-2 border-zinc-700">
+                    <th className="text-right py-2 text-zinc-400">#</th>
+                    <th className="text-right py-2 text-zinc-400">المنتج</th>
+                    <th className="text-right py-2 text-zinc-400">الباركود</th>
+                    <th className="text-center py-2 text-zinc-400">الكمية</th>
+                    <th className="text-center py-2 text-zinc-400">سعر الشراء</th>
+                    <th className="text-center py-2 text-zinc-400">سعر البيع</th>
+                    <th className="text-left py-2 text-zinc-400">القيمة</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Summary */}
-          <div className="border-t-2 border-zinc-700 print:border-gray-300 pt-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-zinc-800/50 rounded-lg p-4 print:bg-gray-100">
-                <p className="text-zinc-400 text-sm print:text-gray-600">إجمالي القطع</p>
-                <p className="text-2xl font-bold text-white print:text-black">{totalItems}</p>
-              </div>
-              <div className="bg-zinc-800/50 rounded-lg p-4 print:bg-gray-100">
-                <p className="text-zinc-400 text-sm print:text-gray-600">إجمالي القيمة</p>
-                <p className="text-2xl font-bold text-green-500 print:text-black">${totalValue.toFixed(2)}</p>
-              </div>
+                </thead>
+                <tbody>
+                  {stock.map((item, index) => (
+                    <tr key={index} className="border-b border-zinc-800">
+                      <td className="py-2 text-zinc-400">{index + 1}</td>
+                      <td className="py-2 text-white">{item.product_name}</td>
+                      <td className="py-2 text-zinc-400 font-mono text-xs">{item.product_barcode || '-'}</td>
+                      <td className="py-2 text-center text-white font-semibold">{item.quantity}</td>
+                      <td className="py-2 text-center text-zinc-300">${item.purchase_price?.toFixed(2) || '0.00'}</td>
+                      <td className="py-2 text-center text-zinc-300">${item.sale_price?.toFixed(2) || '0.00'}</td>
+                      <td className="py-2 text-left text-green-500">${(item.quantity * (item.purchase_price || 0)).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
+          )}
 
-          {/* Footer */}
-          <div className="mt-8 pt-4 border-t border-zinc-800 print:border-gray-300 text-center">
-            <p className="text-zinc-500 text-xs print:text-gray-600">
-              تم إنشاء هذا التقرير بواسطة نظام MOIN ERP
+          {/* Footer Note */}
+          <div className="mt-6 pt-4 border-t border-zinc-800 text-center">
+            <p className="text-zinc-500 text-xs">
+              اضغط على زر "طباعة" لفتح معاينة الطباعة الاحترافية
             </p>
           </div>
         </div>
