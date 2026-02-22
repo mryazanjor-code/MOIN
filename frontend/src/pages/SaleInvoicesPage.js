@@ -581,10 +581,10 @@ const ViewInvoiceModal = ({ isOpen, onClose, invoice }) => {
               <span className="text-zinc-400 print:text-gray-600">المجموع الفرعي:</span>
               <span className="text-white print:text-black">${invoice.subtotal?.toFixed(2)}</span>
             </div>
-            {invoice.discount > 0 && (
+            {(invoice.discount_percent > 0 || invoice.discount > 0) && (
               <div className="flex justify-between">
-                <span className="text-zinc-400 print:text-gray-600">الخصم:</span>
-                <span className="text-red-500 print:text-black">-${invoice.discount?.toFixed(2)}</span>
+                <span className="text-zinc-400 print:text-gray-600">الخصم ({invoice.discount_percent || 0}%):</span>
+                <span className="text-red-500 print:text-black">-${(invoice.discount_amount || invoice.discount || 0)?.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between text-lg font-bold border-t border-zinc-700 print:border-gray-300 pt-2">
