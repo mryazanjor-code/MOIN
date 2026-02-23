@@ -54,50 +54,82 @@ export default function VouchersPage() {
   const handlePrint = () => {
     const totalReceipts = vouchers.filter(v => v.type === 'قبض').reduce((sum, v) => sum + (v.amount || 0), 0);
     const totalDisbursements = vouchers.filter(v => v.type === 'صرف').reduce((sum, v) => sum + (v.amount || 0), 0);
-    const printContent = `
-      <html dir="rtl">
-      <head>
-        <title>قيود القبض والصرف - MOIN</title>
-        <style>
-          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
-          h1 { text-align: center; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .logo { width: 80px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
-          th { background: #f5f5f5; font-weight: bold; }
-          .summary { margin-top: 20px; display: flex; justify-content: space-between; }
-          .summary div { padding: 10px; border: 1px solid #ddd; }
-          .green { color: green; }
-          .red { color: red; }
-          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
-          <h1>MOIN INTERNATIONAL TRADE</h1>
-          <h2>قيود القبض والصرف</h2>
+    const balance = totalReceipts - totalDisbursements;
+    
+    const tableRows = vouchers.map((v, i) => `
+      <tr>
+        <td class="number">${i + 1}</td>
+        <td style="font-family: monospace; font-size: 11px;">${v.voucher_number}</td>
+        <td>
+          <span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; ${v.type === 'قبض' ? 'background: #dcfce7; color: #16a34a;' : 'background: #fee2e2; color: #dc2626;'}">
+            ${v.type}
+          </span>
+        </td>
+        <td>${v.description}</td>
+        <td>${v.related_entity || '-'}</td>
+        <td class="price" style="color: ${v.type === 'قبض' ? '#16a34a' : '#dc2626'};">$${v.amount?.toFixed(2) || '0.00'}</td>
+        <td>${formatDate(v.date)}</td>
+      </tr>
+    `).join('');
+
+    const content = `
+      ${generatePrintHeader('قيود القبض والصرف', dateFilter.from || dateFilter.to ? `الفترة: ${dateFilter.from || 'البداية'} - ${dateFilter.to || 'النهاية'}` : null)}
+      
+      <div class="summary-cards">
+        <div class="summary-card positive">
+          <div class="card-label">إجمالي القبض</div>
+          <div class="card-value">$${totalReceipts.toFixed(2)}</div>
         </div>
-        <table>
-          <thead><tr><th>#</th><th>رقم القيد</th><th>النوع</th><th>الوصف</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
-          <tbody>
-            ${vouchers.map((v, i) => `<tr><td>${i + 1}</td><td>${v.voucher_number}</td><td>${v.type}</td><td>${v.description}</td><td class="${v.type === 'قبض' ? 'green' : 'red'}">$${v.amount?.toFixed(2)}</td><td>${v.date}</td></tr>`).join('')}
-          </tbody>
-        </table>
-        <div class="summary">
-          <div>إجمالي القبض: <span class="green">$${totalReceipts.toFixed(2)}</span></div>
-          <div>إجمالي الصرف: <span class="red">$${totalDisbursements.toFixed(2)}</span></div>
-          <div>الصافي: <span class="${totalReceipts - totalDisbursements >= 0 ? 'green' : 'red'}">$${(totalReceipts - totalDisbursements).toFixed(2)}</span></div>
+        <div class="summary-card negative">
+          <div class="card-label">إجمالي الصرف</div>
+          <div class="card-value">$${totalDisbursements.toFixed(2)}</div>
         </div>
-        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
-      </body>
-      </html>
+        <div class="summary-card ${balance >= 0 ? 'positive' : 'negative'}">
+          <div class="card-label">الرصيد الصافي</div>
+          <div class="card-value">$${balance.toFixed(2)}</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-label">عدد القيود</div>
+          <div class="card-value">${vouchers.length}</div>
+        </div>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th style="width: 120px;">رقم القيد</th>
+            <th style="width: 70px;">النوع</th>
+            <th>الوصف</th>
+            <th>الجهة</th>
+            <th style="width: 100px;">المبلغ</th>
+            <th style="width: 100px;">التاريخ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+
+      <div class="totals-section">
+        <div class="total-row subtotal">
+          <span class="label">إجمالي القبض:</span>
+          <span class="value" style="color: #16a34a;">$${totalReceipts.toFixed(2)}</span>
+        </div>
+        <div class="total-row discount">
+          <span class="label">إجمالي الصرف:</span>
+          <span class="value">$${totalDisbursements.toFixed(2)}</span>
+        </div>
+        <div class="total-row grand-total">
+          <span class="label">الرصيد الصافي:</span>
+          <span class="value" style="color: ${balance >= 0 ? '#16a34a' : '#dc2626'};">$${balance.toFixed(2)}</span>
+        </div>
+      </div>
+
+      ${generatePrintFooter()}
     `;
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+
+    printDocument(content);
   };
 
   const fetchVouchers = async () => {
