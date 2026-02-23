@@ -178,13 +178,11 @@
 ---
 
 ## Next Tasks
-1. مراجعة جميع الصفحات والتأكد من اكتمالها
-2. اختبار جميع تدفقات العمل
-3. تحسين UX للنماذج
-4. إضافة رسائل تأكيد وتحقق
+1. التحقق من عرض تفاصيل الخصم (النسبة والمبلغ) على الفواتير المطبوعة
+2. مراجعة نهائية شاملة لجميع صفحات الطباعة
 
 ---
 
 ## Login Credentials
-- **Username**: admin
-- **Password**: admin123
+- **Test User**: test / test123 (Admin with all permissions)
+- **Limited User**: مستخدم محدود / password123 (Sales Invoices only)
