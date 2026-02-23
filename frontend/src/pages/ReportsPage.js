@@ -4,10 +4,9 @@ import { getSalesReport, getPurchasesReport, getExpensesReport, getSalesRepsRepo
 import { toast } from 'sonner';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import { generatePrintHeader, generatePrintFooter, getPrintStyles, formatDate, COMPANY_LOGO } from '../utils/printStyles';
 
-const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png";
-
-// Print Report Function
+// Print Report Function using unified print styles
 const printReport = (title, content, dateRange) => {
   const printWindow = window.open('', '_blank');
   const dateFrom = dateRange?.from ? new Date(dateRange.from).toLocaleDateString('ar-SA') : 'غير محدد';
@@ -22,94 +21,22 @@ const printReport = (title, content, dateRange) => {
       <meta charset="UTF-8">
       <title>${title} - MOIN International Trade</title>
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-          font-family: 'Cairo', sans-serif; 
-          direction: rtl; 
-          padding: 20px; 
-          background: #fff;
-          color: #1a1a1a;
-        }
-        .header { 
-          display: flex; 
-          justify-content: space-between; 
-          align-items: center; 
-          border-bottom: 3px solid #eab308; 
-          padding-bottom: 20px; 
-          margin-bottom: 30px; 
-        }
-        .logo { height: 70px; }
-        .company-info { text-align: left; }
-        .company-name { font-size: 24px; font-weight: 700; color: #1a1a1a; }
-        .company-subtitle { font-size: 14px; color: #666; }
-        .report-title { 
-          text-align: center; 
-          font-size: 28px; 
-          font-weight: 700; 
-          color: #1a1a1a; 
-          margin-bottom: 20px;
-          padding: 15px;
-          background: linear-gradient(135deg, #fef3c7, #fde68a);
-          border-radius: 10px;
-        }
-        .date-range { 
+        ${getPrintStyles()}
+        
+        /* Additional Report-specific styles */
+        .date-range-box { 
           text-align: center; 
           color: #666; 
           margin-bottom: 30px; 
           font-size: 14px;
-          padding: 10px;
+          padding: 12px;
           background: #f9fafb;
           border-radius: 8px;
-        }
-        .summary-cards {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: 15px;
-          margin-bottom: 30px;
-        }
-        .summary-card {
-          background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-          padding: 20px;
-          border-radius: 12px;
           border: 1px solid #e2e8f0;
-          text-align: center;
         }
-        .summary-card .label { font-size: 12px; color: #64748b; margin-bottom: 5px; }
-        .summary-card .value { font-size: 24px; font-weight: 700; color: #1e293b; }
-        .summary-card.positive .value { color: #16a34a; }
-        .summary-card.negative .value { color: #dc2626; }
-        table { 
-          width: 100%; 
-          border-collapse: collapse; 
-          margin-top: 20px;
-          font-size: 13px;
-        }
-        th { 
-          background: linear-gradient(135deg, #1e293b, #334155); 
-          color: white; 
-          padding: 12px 8px; 
-          text-align: right;
-          font-weight: 600;
-        }
-        td { 
-          padding: 10px 8px; 
-          border-bottom: 1px solid #e2e8f0; 
-          text-align: right;
-        }
-        tr:nth-child(even) { background: #f8fafc; }
-        tr:hover { background: #fef3c7; }
         .text-green { color: #16a34a; font-weight: 600; }
         .text-red { color: #dc2626; font-weight: 600; }
         .text-yellow { color: #ca8a04; font-weight: 600; }
-        .footer { 
-          margin-top: 40px; 
-          padding-top: 20px; 
-          border-top: 2px solid #e2e8f0; 
-          text-align: center; 
-          color: #64748b;
-          font-size: 12px;
-        }
         .profit-loss-table { margin-top: 20px; }
         .profit-loss-table .row {
           display: flex;
@@ -128,29 +55,31 @@ const printReport = (title, content, dateRange) => {
           background: #f1f5f9;
           font-weight: 600;
         }
-        @media print {
-          body { padding: 10px; }
-          .no-print { display: none; }
-        }
+        table { font-size: 12px; }
       </style>
     </head>
     <body>
-      <div class="header">
-        <img src="${COMPANY_LOGO}" alt="Logo" class="logo" />
-        <div class="company-info">
-          <div class="company-name">MOIN International Trade</div>
-          <div class="company-subtitle">نظام إدارة المحاسبة والمستودعات</div>
+      <div class="watermark">MOIN</div>
+      <div class="print-container">
+        <div class="print-header">
+          <img src="${COMPANY_LOGO}" alt="MOIN Logo" class="company-logo" />
+          <div class="company-info">
+            <div class="company-name">MOIN International Trade</div>
+            <div class="company-subtitle">نظام إدارة المحاسبة والمستودعات</div>
+          </div>
         </div>
-      </div>
-      <div class="report-title">${title}</div>
-      <div class="date-range">
-        <strong>الفترة:</strong> من ${dateFrom} إلى ${dateTo} | 
-        <strong>تاريخ الطباعة:</strong> ${currentDate} - ${currentTime}
-      </div>
-      ${content}
-      <div class="footer">
-        <p>تم إنشاء هذا التقرير بواسطة نظام MOIN للتجارة الدولية</p>
-        <p>© ${new Date().getFullYear()} جميع الحقوق محفوظة</p>
+        <div class="document-title">
+          <h1>${title}</h1>
+        </div>
+        <div class="date-range-box">
+          <strong>الفترة:</strong> من ${dateFrom} إلى ${dateTo} | 
+          <strong>تاريخ الطباعة:</strong> ${currentDate} - ${currentTime}
+        </div>
+        ${content}
+        <div class="print-footer">
+          <div class="footer-text">تم إنشاء هذا التقرير بواسطة نظام MOIN للتجارة الدولية</div>
+          <div class="footer-copyright">© ${new Date().getFullYear()} MOIN International Trade - جميع الحقوق محفوظة</div>
+        </div>
       </div>
     </body>
     </html>
