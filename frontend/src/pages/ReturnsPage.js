@@ -66,43 +66,66 @@ export default function ReturnsPage() {
 
   const handlePrint = () => {
     const totalReturns = returns.reduce((sum, r) => sum + (r.total || 0), 0);
-    const printContent = `
-      <html dir="rtl">
-      <head>
-        <title>تقرير المرتجعات - MOIN</title>
-        <style>
-          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
-          h1 { text-align: center; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .logo { width: 80px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 10px; text-align: right; }
-          th { background: #f5f5f5; font-weight: bold; }
-          .total { margin-top: 20px; font-weight: bold; font-size: 18px; color: #c00; }
-          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
-          <h1>MOIN INTERNATIONAL TRADE</h1>
-          <h2>تقرير المرتجعات</h2>
+    const totalItems = returns.reduce((sum, r) => sum + (r.items?.length || 0), 0);
+    
+    const tableRows = returns.map((r, i) => `
+      <tr>
+        <td class="number">${i + 1}</td>
+        <td style="font-family: monospace; font-size: 11px;">${r.return_number}</td>
+        <td>${r.sales_rep_name || '-'}</td>
+        <td>${r.reason}</td>
+        <td class="number">${r.items?.length || 0}</td>
+        <td class="price" style="color: #dc2626;">$${r.total?.toFixed(2) || '0.00'}</td>
+        <td>${formatDate(r.return_date || r.created_at)}</td>
+      </tr>
+    `).join('');
+
+    const content = `
+      ${generatePrintHeader('تقرير المرتجعات', dateFilter.from || dateFilter.to ? `الفترة: ${dateFilter.from || 'البداية'} - ${dateFilter.to || 'النهاية'}` : null)}
+      
+      <div class="summary-cards">
+        <div class="summary-card negative">
+          <div class="card-label">إجمالي المرتجعات</div>
+          <div class="card-value">$${totalReturns.toFixed(2)}</div>
         </div>
-        <table>
-          <thead><tr><th>#</th><th>رقم المرتجع</th><th>المندوب</th><th>السبب</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
-          <tbody>
-            ${returns.map((r, i) => `<tr><td>${i + 1}</td><td>${r.return_number}</td><td>${r.sales_rep_name}</td><td>${r.reason}</td><td style="color:red">$${r.total?.toFixed(2)}</td><td>${new Date(r.created_at).toLocaleDateString('ar-SA')}</td></tr>`).join('')}
-          </tbody>
-        </table>
-        <div class="total">إجمالي المرتجعات: $${totalReturns.toFixed(2)}</div>
-        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
-      </body>
-      </html>
+        <div class="summary-card">
+          <div class="card-label">عدد المرتجعات</div>
+          <div class="card-value">${returns.length}</div>
+        </div>
+        <div class="summary-card">
+          <div class="card-label">إجمالي الأصناف</div>
+          <div class="card-value">${totalItems}</div>
+        </div>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th style="width: 120px;">رقم المرتجع</th>
+            <th>المندوب</th>
+            <th>السبب</th>
+            <th style="width: 70px;">الأصناف</th>
+            <th style="width: 100px;">المبلغ</th>
+            <th style="width: 100px;">التاريخ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+
+      <div class="totals-section">
+        <div class="total-row grand-total">
+          <span class="label">إجمالي المرتجعات:</span>
+          <span class="value" style="color: #dc2626;">$${totalReturns.toFixed(2)}</span>
+        </div>
+      </div>
+
+      ${generatePrintFooter()}
     `;
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+
+    printDocument(content);
   };
 
   const fetchReturns = async () => { try { const data = await getReturns({ from_date: dateFilter.from, to_date: dateFilter.to }); setReturns(data); } catch (error) { toast.error(error.message); } finally { setLoading(false); } };
