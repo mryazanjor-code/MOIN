@@ -401,44 +401,62 @@ export default function ProductsPage() {
   };
 
   const handlePrint = () => {
-    const printContent = `
-      <html dir="rtl">
-      <head>
-        <title>قائمة المنتجات - MOIN</title>
-        <style>
-          body { font-family: 'Cairo', Arial, sans-serif; padding: 20px; direction: rtl; }
-          h1 { text-align: center; color: #333; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .logo { width: 80px; margin-bottom: 10px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
-          th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
-          th { background: #f5f5f5; font-weight: bold; }
-          .green { color: green; }
-          .total { margin-top: 20px; font-weight: bold; }
-          .print-date { text-align: left; color: #666; font-size: 12px; margin-top: 20px; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <img src="https://customer-assets.emergentagent.com/job_9444c6aa-077a-4b55-8ad3-dcd668a05f86/artifacts/kmt3talr_4.png" class="logo" />
-          <h1>MOIN INTERNATIONAL TRADE</h1>
-          <h2>قائمة المنتجات</h2>
+    const totalPurchaseValue = products.reduce((sum, p) => sum + (p.purchase_price || 0), 0);
+    const totalSaleValue = products.reduce((sum, p) => sum + (p.sale_price || 0), 0);
+    
+    const tableRows = products.map((p, i) => `
+      <tr>
+        <td class="number">${i + 1}</td>
+        <td>${p.name}</td>
+        <td style="font-family: monospace; font-size: 10px;">${p.barcode || '-'}</td>
+        <td>${p.category || '-'}</td>
+        <td class="number">${p.unit}</td>
+        <td class="price">$${p.purchase_price?.toFixed(2) || '0.00'}</td>
+        <td class="total">$${p.sale_price?.toFixed(2) || '0.00'}</td>
+        <td class="number">${p.min_quantity || 0}</td>
+      </tr>
+    `).join('');
+
+    const content = `
+      ${generatePrintHeader('قائمة المنتجات', `إجمالي: ${products.length} منتج`)}
+      
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-label">عدد المنتجات</div>
+          <div class="card-value">${products.length}</div>
         </div>
-        <table>
-          <thead><tr><th>#</th><th>المنتج</th><th>الباركود</th><th>التصنيف</th><th>الوحدة</th><th>سعر الشراء</th><th>سعر البيع</th><th>الحد الأدنى</th></tr></thead>
-          <tbody>
-            ${products.map((p, i) => `<tr><td>${i + 1}</td><td>${p.name}</td><td>${p.barcode || '-'}</td><td>${p.category || '-'}</td><td>${p.unit}</td><td>$${p.purchase_price?.toFixed(2)}</td><td class="green">$${p.sale_price?.toFixed(2)}</td><td>${p.min_quantity}</td></tr>`).join('')}
-          </tbody>
-        </table>
-        <div class="total">إجمالي المنتجات: ${products.length}</div>
-        <div class="print-date">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
-      </body>
-      </html>
+        <div class="summary-card">
+          <div class="card-label">إجمالي أسعار الشراء</div>
+          <div class="card-value">$${totalPurchaseValue.toFixed(2)}</div>
+        </div>
+        <div class="summary-card positive">
+          <div class="card-label">إجمالي أسعار البيع</div>
+          <div class="card-value">$${totalSaleValue.toFixed(2)}</div>
+        </div>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>المنتج</th>
+            <th>الباركود</th>
+            <th>التصنيف</th>
+            <th style="width: 60px;">الوحدة</th>
+            <th style="width: 90px;">سعر الشراء</th>
+            <th style="width: 90px;">سعر البيع</th>
+            <th style="width: 70px;">الحد الأدنى</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+
+      ${generatePrintFooter()}
     `;
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+
+    printDocument(content);
   };
 
   return (
